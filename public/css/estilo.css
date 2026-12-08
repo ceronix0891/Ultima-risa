@@ -1,0 +1,119 @@
+/* Última Risa · web (basada en la maqueta del dueño) */
+@font-face{font-family:Anton;src:url(../fonts/Anton-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Inter;src:url(../fonts/Inter.ttf) format("truetype");font-weight:100 900;font-display:swap}
+:root{--bg:#000;--card:#0b0b0b;--line:#262626;--cream:#FBEFDF;--gold:#FABC22;--dim:#cfc4b4;--mute:#8c8478}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--cream);font-family:Inter,system-ui,sans-serif;line-height:1.55}
+img{max-width:100%;display:block}
+a{color:var(--gold)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1.05}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--gold);color:#000;padding:8px 12px;z-index:9}
+
+header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Anton;letter-spacing:.14em;color:var(--gold);text-decoration:none}
+.brand img{width:46px}
+nav.menu{display:flex;gap:20px;align-items:center}
+nav.menu a{color:var(--dim);text-decoration:none;font-size:.92rem}nav.menu a:hover{color:var(--cream)}
+
+.btn{display:inline-block;background:var(--gold);color:#000;font-weight:600;padding:14px 26px;border-radius:999px;text-decoration:none;transition:.2s;border:0;font:600 1rem Inter;cursor:pointer}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px #fabc2240}
+.btn.sm{padding:10px 20px;font-size:.9rem}
+.btn.linea{background:transparent;color:var(--cream);border:1px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:56px 0 80px}
+.hero h1{font-size:clamp(2.4rem,5.4vw,4.4rem)}
+.hero h1 span,section h2 span{color:var(--gold)}
+.hero p{color:var(--dim);font-size:1.12rem;margin:20px 0 28px;max-width:34em}
+.small{font-size:.82rem;color:var(--mute);margin-top:12px}
+.book{max-width:340px;margin:auto;transform:rotate(-3deg);box-shadow:-14px 20px 60px #fabc2218,0 0 0 6px #111;border-radius:4px 12px 12px 4px;overflow:hidden}
+.pila{position:relative;height:420px}
+.pila img{position:absolute;width:56%;border-radius:4px 10px 10px 4px;box-shadow:0 18px 50px #000c,0 0 0 4px #111}
+.pila img:nth-child(1){left:0;top:40px;transform:rotate(-8deg)}
+.pila img:nth-child(2){left:22%;top:10px;transform:rotate(-2deg);z-index:2}
+.pila img:nth-child(3){left:44%;top:46px;transform:rotate(6deg);z-index:1}
+
+section{padding:70px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(1.8rem,3.6vw,2.8rem);margin-bottom:18px}
+.lead{color:var(--dim);max-width:44em;font-size:1.05rem}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.quote{border-left:3px solid var(--gold);padding:6px 0 6px 20px;font-size:1.25rem}
+.tag{display:inline-block;margin-top:18px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.8rem;color:var(--dim)}
+
+/* tarjetas de producto */
+.productos{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px;margin-top:30px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:.2s}
+.prod:hover{border-color:#4a3a10;transform:translateY(-3px)}
+.prod .tapa{background:#050505;padding:26px 26px 0;display:flex;justify-content:center}
+.prod .tapa img{width:62%;box-shadow:0 12px 30px #000;border-radius:3px 8px 0 0}
+.prod .txt{padding:20px 22px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
+.prod .n{font-family:Anton;color:var(--gold);font-size:1rem;letter-spacing:.1em}
+.prod h3{font-size:1.45rem}
+.prod p{color:var(--dim);font-size:.93rem;flex:1}
+.prod .pie{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.prod .precio{font-family:Anton;font-size:1.7rem;color:var(--gold)}
+.prod .ver{font-size:.88rem;color:var(--cream)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:26px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.item .n{font-family:Anton;color:var(--gold);font-size:1.7rem}
+.item h3{font-size:1.2rem;margin:6px 0 6px}.item p{color:var(--dim);font-size:.93rem}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+.step{padding:22px;border:1px solid var(--line);border-radius:14px}
+.step .n{font-family:Anton;font-size:3rem;color:var(--gold);line-height:1}
+.step h3{margin:6px 0}.step p{color:var(--dim)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.two>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.two h3{font-size:1.3rem;margin-bottom:10px}.two li{margin:6px 0 6px 18px;color:var(--dim)}
+.two li::marker{color:var(--gold)}
+
+/* muestras */
+.muestras{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+.muestras figure{background:#111;border:1px solid var(--line);border-radius:10px;padding:10px}
+.muestras img{border-radius:4px;cursor:zoom-in}
+.muestras figcaption{font-size:.8rem;color:var(--mute);margin-top:8px;text-align:center}
+.visor{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.visor.abierto{display:flex}.visor img{max-height:94vh;width:auto;border-radius:4px}
+
+.honesto{background:#14110a;border:1px solid #4a3a10;border-radius:14px;padding:20px 24px;margin-top:24px;color:var(--dim)}
+.honesto b{color:var(--gold)}
+
+/* compra */
+.buy{background:linear-gradient(180deg,#0f0c03,#000);border:1px solid #4a3a10;border-radius:20px;padding:36px;text-align:center;max-width:520px;margin:26px auto 0}
+.price{font-family:Anton;font-size:4.2rem;color:var(--gold);line-height:1}
+.buy ul{list-style:none;margin:18px 0 24px;color:var(--dim)}.buy li{margin:6px 0}.buy li:before{content:"✓ ";color:var(--gold)}
+dialog.compra{margin:auto;max-width:520px;width:calc(100% - 32px);background:#0b0b0b;color:var(--cream);border:1px solid #4a3a10;border-radius:18px;padding:28px}
+dialog.compra::backdrop{background:#000c}
+dialog.compra h3{font-size:1.6rem;margin-bottom:6px}
+dialog.compra label{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:.92rem;color:var(--dim);cursor:pointer}
+dialog.compra input{margin-top:4px;accent-color:var(--gold);width:18px;height:18px;flex:none}
+dialog.compra .aviso{background:#1b1405;border:1px solid #4a3a10;border-radius:10px;padding:12px 14px;font-size:.86rem;color:var(--dim);margin-top:14px}
+dialog.compra .acciones{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:18px;flex-wrap:wrap}
+
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--gold);font-size:1.3rem}
+details[open] summary:after{content:"–"}
+details p{color:var(--dim);margin-top:10px}
+
+/* páginas legales */
+.legal{max-width:760px;padding:40px 0 80px}
+.legal h1{font-size:2.6rem;margin-bottom:10px}
+.legal h2{font-size:1.4rem;margin:28px 0 8px;color:var(--gold)}
+.legal p,.legal li{color:var(--dim);margin-bottom:10px}
+.legal ul{margin-left:20px}
+.borrador{background:#2a1010;border:1px solid #6b2a1f;border-radius:12px;padding:14px 18px;color:#f3c8bf;margin:18px 0}
+.hueco{background:#3a2b07;color:var(--gold);padding:0 4px;border-radius:4px}
+
+footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mute);font-size:.85rem;display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
+footer a{color:var(--mute)}footer a:hover{color:var(--cream)}
+footer .legales{display:flex;gap:14px;flex-wrap:wrap}
+.migas{font-size:.85rem;color:var(--mute);padding-top:6px}.migas a{color:var(--mute)}
+
+@media(max-width:760px){.hero,.story,.two,.steps,.muestras{grid-template-columns:1fr}.hero{padding-top:30px}.book{max-width:260px}
+  nav.menu a:not(.btn){display:none}.pila{height:300px}}
+nav.menu a.btn{color:#000}
+.grid.tres{grid-template-columns:repeat(3,1fr)}
+@media(max-width:760px){.grid.tres{grid-template-columns:1fr}}
