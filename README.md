@@ -10,3 +10,5 @@ Web estática de Última Risa: 5 productos digitales en PDF (≤ 5 €).
 - Las páginas legales son borradores con huecos `[…]`: hay que completarlas y revisarlas antes de publicar.
 
 Fuentes Anton e Inter con licencia SIL Open Font License (`public/fonts/OFL-*.txt`).
+
+- Seguridad: `public/_headers` trae la CSP estricta y el resto de cabeceras (vale en Netlify y Cloudflare Pages; en otro alojamiento hay que ponerlas en su configuración). Probadas en Chrome sin errores. Los PDF nunca van al repositorio (`.gitignore`) y la web no ejecuta nada de terceros.

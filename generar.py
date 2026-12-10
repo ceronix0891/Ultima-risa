@@ -205,7 +205,7 @@ def producto(p):
 <section><h2>Preguntas <span>frecuentes</span></h2>{faq(FAQ_COMUN)}</section>
 <section><h2>Los otros <span>cuadernos</span></h2><div class="productos">{otros}</div></section></div>
 <dialog class="compra" id="dlg-compra"><h3>{E(p['nombre'])}</h3><p class="small" style="margin-top:0">{p['precio']} € IVA incluido · PDF de {p['paginas']} páginas</p>
-<label><input type="checkbox" id="ck-cond"> <span>He leído y acepto las <a href="{pre}legal/condiciones.html" target="_blank">condiciones de venta</a> y la <a href="{pre}legal/privacidad.html" target="_blank">política de privacidad</a>.</span></label>
+<label><input type="checkbox" id="ck-cond"> <span>He leído y acepto las <a href="{pre}legal/condiciones.html" target="_blank" rel="noopener">condiciones de venta</a> y la <a href="{pre}legal/privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
 <label><input type="checkbox" id="ck-desist"> <span>Pido recibir el archivo de inmediato y acepto que, al empezar la descarga, <b>pierdo el derecho de desistimiento</b> (art. 103 m del texto refundido de la Ley General para la Defensa de los Consumidores y Usuarios). Recibiré esta confirmación por escrito.</span></label>
 <div class="aviso" id="aviso-pago" hidden>El pago todavía no está activado: falta elegir la plataforma. Nadie puede comprar aún.</div>
 <div class="acciones"><button class="btn linea sm" id="btn-cerrar">Cancelar</button><button class="btn" id="btn-pagar" disabled>Pagar {p['precio']} €</button></div></dialog>"""
