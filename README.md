@@ -12,3 +12,11 @@ Web estática de Última Risa: 5 productos digitales en PDF (≤ 5 €).
 Fuentes Anton e Inter con licencia SIL Open Font License (`public/fonts/OFL-*.txt`).
 
 - Seguridad: `public/_headers` trae la CSP estricta y el resto de cabeceras (vale en Netlify y Cloudflare Pages; en otro alojamiento hay que ponerlas en su configuración). Probadas en Chrome sin errores. Los PDF nunca van al repositorio (`.gitignore`) y la web no ejecuta nada de terceros.
+
+## Buscadores (SEO)
+
+- Antes de publicar, poner el dominio en `DOMINIO` (`generar.py`) y volver a generar: crea canónicas, `sitemap.xml`, datos estructurados e imagen al compartir.
+- Las guías están en `guias.py` (una por grupo de búsquedas); la fecha de actualización es `FECHA`.
+- Las páginas legales con huecos llevan `noindex` hasta que se completen.
+- Los datos de producto (precio y disponibilidad) para buscadores solo se añaden cuando hay enlace de pago.
+- Después de publicar: alta en Google Search Console y Bing Webmaster Tools y envío del sitemap.

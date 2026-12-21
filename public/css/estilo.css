@@ -1,10 +1,10 @@
 /* Última Risa · web (basada en la maqueta del dueño) */
-@font-face{font-family:Anton;src:url(../fonts/Anton-Regular.ttf) format("truetype");font-display:swap}
-@font-face{font-family:Inter;src:url(../fonts/Inter.ttf) format("truetype");font-weight:100 900;font-display:swap}
+@font-face{font-family:Anton;src:url(../fonts/anton.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;src:url(../fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--bg:#000;--card:#0b0b0b;--line:#262626;--cream:#FBEFDF;--gold:#FABC22;--dim:#cfc4b4;--mute:#8c8478}
 *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--cream);font-family:Inter,system-ui,sans-serif;line-height:1.55}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 a{color:var(--gold)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1.05}
@@ -117,3 +117,29 @@ footer .legales{display:flex;gap:14px;flex-wrap:wrap}
 nav.menu a.btn{color:#000}
 .grid.tres{grid-template-columns:repeat(3,1fr)}
 @media(max-width:760px){.grid.tres{grid-template-columns:1fr}}
+
+/* guías y enlaces internos */
+.guia{max-width:760px;margin:0 auto;padding:10px 0 70px}
+.guia h1,h1.titulo{font-size:clamp(2rem,4.6vw,3.2rem);margin:14px 0 6px}
+h1.titulo span{color:var(--gold)}
+.guia h2{font-size:1.6rem;margin:36px 0 10px}.guia h2 span{color:var(--gold)}
+.guia h3{font-size:1.15rem;margin:18px 0 6px;color:var(--gold)}
+.guia p,.guia li{color:var(--dim);margin-bottom:10px}
+.guia ul,.guia ol{margin-left:22px}
+.guia li::marker{color:var(--gold)}
+.guia b{color:var(--cream)}
+.guia .intro{font-size:1.15rem;color:var(--cream);margin:22px 0;border-left:3px solid var(--gold);padding-left:18px}
+.guia .ejemplo,.guia .formula{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.guia .ejemplo p:last-child{margin-bottom:0}
+.tabla{overflow-x:auto;margin:14px 0}
+.tabla table{width:100%;border-collapse:collapse;font-size:.93rem}
+.tabla th,.tabla td{border:1px solid var(--line);padding:10px 12px;text-align:left;color:var(--dim)}
+.tabla th{color:var(--gold)}
+.caja{background:#14110a;border:1px solid #4a3a10;border-radius:14px;padding:22px 24px;margin:36px 0}
+.caja h2{margin-top:0}
+ul.enlaces{list-style:none;margin:14px 0 0}
+ul.enlaces li{margin:8px 0}
+.item ul.enlaces a{font-size:.95rem}
+.pie-guias{display:flex;flex-wrap:wrap;gap:8px 16px;border-top:1px solid var(--line);padding:26px 0;font-size:.85rem}
+.pie-guias a{color:var(--mute);text-decoration:none}.pie-guias a:hover{color:var(--cream)}
+@media(max-width:760px){nav.menu a[href$="guias/"]{display:inline}}

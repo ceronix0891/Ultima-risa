@@ -4,10 +4,26 @@ Uso:  python generar.py
 Todo el contenido de los productos está en PRODUCTOS. Los enlaces de pago
 van en public/js/pago.js (vacíos hasta elegir plataforma).
 """
-import html, pathlib, json
+import html, pathlib, json, os, re, struct
+from guias import GUIAS, GRUPOS, FECHA, FECHA_TXT
 
 RAIZ = pathlib.Path(__file__).parent / "public"
 E = html.escape
+
+# Dirección pública de la web, sin barra final (p. ej. "https://midominio.es").
+# Sin ella no se generan canónicas, sitemap ni las direcciones de compartir.
+DOMINIO = os.environ.get("DOMINIO", "").rstrip("/")
+
+# Título y descripción que ve el buscador en cada producto.
+SEO = {
+ "libreta": ("Cuaderno para emprendedores en PDF: tu primera idea", "¿Tienes una idea de negocio y no sabes cómo empezar? Cuaderno guiado en PDF rellenable para dar tu primer paso esta semana. 40 páginas, 2,99 €."),
+ "reto": ("Reto de 30 días para emprender: planner en PDF", "Planner en PDF para dejar de aplazar tu idea: una tarea de 10 a 20 minutos al día hasta hablar con un cliente real. 44 páginas, 3,99 €."),
+ "valida": ("Validar una idea de negocio: guía y guion en PDF", "Cómo validar tu idea de negocio con 3 conversaciones: guion, preguntas, mensajes y hojas de registro en PDF rellenable. 40 páginas, 4,99 €."),
+ "prompts": ("30 prompts de IA para emprendedores en PDF", "Prompts para ChatGPT, Claude, Gemini o Copilot ordenados por idea, oferta y venta, con ejemplos y qué revisar. PDF de 44 páginas, 3,99 €."),
+ "oferta": ("Plantilla de oferta de servicios en PDF con ejemplos", "Plantilla para explicar qué vendes, a quién y por cuánto en una página, con cálculo de tarifa y 10 ejemplos inventados. 40 páginas, 4,99 €."),
+}
+POR_SLUG = {g["slug"]: g for g in GUIAS}
+PAGINAS = []  # rutas que van al sitemap
 
 PRODUCTOS = [
   {"id": "libreta", "slug": "la-libreta-de-la-primera-idea", "n": "01",
@@ -131,19 +147,72 @@ FAQ_COMUN = [
   ("¿Es asesoramiento profesional?", "No. Es material formativo. Para temas fiscales, legales o de salud, consulta con un profesional."),
 ]
 
-def cabeza(titulo, desc, pre):
-    return f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
+def absoluta(ruta):
+    return f"{DOMINIO}/{ruta}" if DOMINIO else ""
+
+def pagos():
+    """Enlaces de pago activos, leídos de public/js/pago.js."""
+    f = RAIZ / "js" / "pago.js"
+    m = re.search(r"window\.PAGO\s*=\s*(\{.*?\})\s*;", f.read_text(encoding="utf-8"), re.S) if f.exists() else None
+    return json.loads(m.group(1)) if m else {}
+
+def medidas(ruta):
+    """width y height de un PNG o JPEG, para que la página no salte al cargar."""
+    d = (RAIZ / ruta).read_bytes()
+    if d[:8] == b"\x89PNG\r\n\x1a\n":
+        w, h = struct.unpack(">II", d[16:24])
+        return f'width="{w}" height="{h}"'
+    i = 2
+    while i < len(d):
+        marca, largo = d[i + 1], struct.unpack(">H", d[i + 2:i + 4])[0]
+        if marca in (0xC0, 0xC1, 0xC2):
+            h, w = struct.unpack(">HH", d[i + 5:i + 9])
+            return f'width="{w}" height="{h}"'
+        i += 2 + largo
+    return ""
+
+def datos(obj):
+    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
+
+def migas_datos(pasos):
+    if not DOMINIO:
+        return []
+    return [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": n, "item": absoluta(r)} for i, (n, r) in enumerate(pasos, 1)]}]
+
+def faq_datos(items):
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
+
+def cabeza(titulo, desc, pre, ruta=None, ld=(), tipo="website", indexar=True):
+    if len(titulo) + 14 <= 62 and "Última Risa" not in titulo:
+        titulo += " · Última Risa"
+    seo = f'<meta name="robots" content="{"index,follow,max-image-preview:large" if indexar else "noindex,follow"}">'
+    if ruta is not None and DOMINIO:
+        url = absoluta(ruta)
+        seo += f'<link rel="canonical" href="{url}"><meta property="og:url" content="{url}">'
+        seo += f'<meta property="og:image" content="{absoluta("img/og.jpg")}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+        seo += f'<meta name="twitter:card" content="summary_large_image">'
+    if ruta is not None and indexar:
+        PAGINAS.append(ruta)
+    return f"""<!doctype html><html lang="es-ES"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(titulo)}</title><meta name="description" content="{E(desc)}">
-<link rel="icon" href="{pre}img/favicon.png"><link rel="stylesheet" href="{pre}css/estilo.css">
+{seo}<meta name="theme-color" content="#000000">
+<link rel="icon" href="{pre}img/favicon.png"><link rel="preload" href="{pre}fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{pre}css/estilo.css">
+<meta property="og:type" content="{tipo}"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Última Risa">
 <meta property="og:title" content="{E(titulo)}"><meta property="og:description" content="{E(desc)}">
+{"".join(datos(o) for o in ld)}
 </head><body><a class="skip" href="#contenido">Saltar al contenido</a>
 <div class="wrap"><header class="top"><a class="brand" href="{pre}index.html"><img src="{pre}img/logo.png" alt="">ÚLTIMA RISA</a>
-<nav class="menu"><a href="{pre}index.html#productos">Productos</a><a href="{pre}index.html#historia">La historia</a><a href="{pre}index.html#preguntas">Preguntas</a>
+<nav class="menu" aria-label="Principal"><a href="{pre}index.html#productos">Cuadernos</a><a href="{pre}guias/">Guías</a><a href="{pre}index.html#preguntas">Preguntas</a>
 <a class="btn sm" href="{pre}index.html#productos">Ver los 5</a></nav></header></div><main id="contenido">"""
 
 def pie(pre):
-    return f"""</main><div class="wrap"><footer><div class="brand"><img src="{pre}img/logo.png" style="width:34px" alt="">ÚLTIMA RISA</div>
+    guias = "".join(f'<a href="{pre}guias/{g["slug"]}.html">{E(g["corto"])}</a>' for g in GUIAS)
+    return f"""</main><div class="wrap"><nav class="pie-guias" aria-label="Guías"><a href="{pre}guias/"><b>Guías:</b></a>{guias}</nav>
+<footer><div class="brand"><img src="{pre}img/logo.png" style="width:34px" alt="">ÚLTIMA RISA</div>
 <div>Historias ficticias creadas con IA · Material formativo, sin promesas de resultados</div>
 <div class="legales"><a href="{pre}legal/aviso-legal.html">Aviso legal</a><a href="{pre}legal/privacidad.html">Privacidad</a><a href="{pre}legal/cookies.html">Cookies</a><a href="{pre}legal/condiciones.html">Condiciones de venta</a><a href="{pre}legal/desistimiento.html">Desistir del contrato</a></div></footer></div>
 <div class="visor" id="visor" role="dialog" aria-label="Página ampliada"><img alt=""></div>
@@ -153,22 +222,41 @@ def faq(items):
     return "".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q, a in items)
 
 def tarjeta(p, pre):
-    return f"""<a class="prod" href="{pre}productos/{p['slug']}.html"><div class="tapa"><img src="{pre}img/productos/{p['id']}-portada.jpg" alt="Portada de {E(p['nombre'])}" loading="lazy"></div>
+    return f"""<a class="prod" href="{pre}productos/{p['slug']}.html"><div class="tapa"><img src="{pre}img/productos/{p['id']}-portada.jpg" alt="Portada de {E(p['nombre'])}" loading="lazy" {medidas(f"img/productos/{p['id']}-portada.jpg")}></div>
 <div class="txt"><span class="n">{p['n']}</span><h3>{E(p['nombre'])}</h3><p>{E(p['corto'])}</p>
 <div class="pie"><span class="precio">{p['precio']} €</span><span class="ver">{p['paginas']} páginas · Ver por dentro →</span></div></div></a>"""
 
+def lista_guias(pre):
+    return "".join(f'<div class="item"><h3>{E(nombre)}</h3><ul class="enlaces">' +
+        "".join(f'<li><a href="{pre}guias/{s}.html">{E(POR_SLUG[s]["corto"])}</a></li>' for s in slugs) +
+        "</ul></div>" for nombre, slugs in GRUPOS)
+
+def preguntas_portada():
+    faqs = list(FAQ_COMUN)
+    if not any(pagos().values()):
+        faqs[1] = ("¿Cómo lo recibo?", "Como un archivo para descargar al completar el pago. Todavía no está a la venta: falta activar el pago.")
+    else:
+        faqs[1] = ("¿Cómo lo recibo?", "Al completar el pago recibes el archivo para descargar.")
+    return faqs
+
 def inicio():
     pre = ""
-    t = cabeza("Última Risa · Herramientas para dar el primer paso", "Cinco cuadernos en PDF, de 5 € como máximo, para pasar de una idea a un primer paso. Sin promesas de riqueza.", pre)
+    ld = []
+    if DOMINIO:
+        ld = [{"@context": "https://schema.org", "@type": "Organization", "name": "Última Risa", "url": absoluta(""), "logo": absoluta("img/logo.png")},
+              {"@context": "https://schema.org", "@type": "WebSite", "name": "Última Risa", "url": absoluta(""), "inLanguage": "es-ES"}]
+    t = cabeza("Última Risa · Cuadernos para empezar un negocio", "¿Tienes una idea de negocio y no sabes cómo empezar? Cuadernos en PDF y guías para validarla, poner precio y dar el primer paso. Sin promesas de riqueza.", pre, "", ld + [faq_datos(preguntas_portada())])
     tarjetas = "".join(tarjeta(p, pre) for p in PRODUCTOS)
     t += f"""<div class="wrap"><section class="hero" style="border:0">
 <div><h1>Tu idea no necesita que nadie crea en ella. <span>Necesita un primer paso.</span></h1>
-<p>Cinco cuadernos en PDF para pasar de «tengo una idea» a hablar con personas reales y decidir qué haces la semana que viene. Ninguno cuesta más de 5 €.</p>
+<p>Cinco cuadernos en PDF para emprendedores principiantes: para pasar de «tengo una idea de negocio» a validarla hablando con personas reales y decidir qué haces la semana que viene. Ninguno cuesta más de 5 €.</p>
 <a class="btn" href="#productos">Ver los cuadernos</a><p class="small">PDF rellenable o imprimible · pago único · sin suscripciones</p></div>
-<div class="pila" aria-hidden="true"><img src="img/productos/libreta-portada.jpg" alt=""><img src="img/productos/valida-portada.jpg" alt=""><img src="img/productos/reto-portada.jpg" alt=""></div>
+<div class="pila" aria-hidden="true"><img src="img/productos/libreta-portada.jpg" alt="" {medidas("img/productos/libreta-portada.jpg")}><img src="img/productos/valida-portada.jpg" alt="" {medidas("img/productos/valida-portada.jpg")}><img src="img/productos/reto-portada.jpg" alt="" {medidas("img/productos/reto-portada.jpg")}></div>
 </section>
 <section id="productos"><h2>Los <span>5 cuadernos</span></h2><p class="lead">Herramientas pequeñas para un primer paso. Elige el que te haga falta ahora; no hace falta comprarlos todos.</p>
 <div class="productos">{tarjetas}</div></section>
+<section id="guias"><h2>¿En qué <span>punto estás?</span></h2><p class="lead">Guías para leer ahora, sin registro: cómo empezar un negocio desde cero, validar una idea, poner precio y conseguir tu primer cliente.</p>
+<div class="grid">{lista_guias(pre)}</div></section>
 <section id="historia" class="story"><div><h2>Leo apuntó su primer paso <span>esa misma noche.</span></h2>
 <p class="lead">En clase, todos se rieron de su idea. Él no dijo nada: abrió una libreta y escribió el primer paso. Estos cuadernos son los que él habría querido tener.</p>
 <span class="tag">Historia ficticia creada con IA. Leo no existe.</span></div>
@@ -178,22 +266,31 @@ def inicio():
 <div class="item"><span class="n">2</span><h3>Para hacer, no para leer</h3><p>Ejemplo resuelto, ejemplo a medias y tu hoja en blanco. Cada página sirve para algo.</p></div>
 <div class="item"><span class="n">3</span><h3>Sin promesas</h3><p>No vendemos riqueza ni resultados. Vendemos un primer paso con orden.</p></div>
 <div class="item"><span class="n">4</span><h3>Casos inventados, marcados</h3><p>Todos los ejemplos son ficticios y lo pone. No hay testimonios falsos.</p></div></div></section>
-<section id="preguntas"><h2>Preguntas <span>frecuentes</span></h2>{faq(FAQ_COMUN)}</section></div>"""
+<section id="preguntas"><h2>Preguntas <span>frecuentes</span></h2>{faq(preguntas_portada())}</section></div>"""
     t += pie(pre)
     (RAIZ / "index.html").write_text(t, encoding="utf-8")
 
 def producto(p):
     pre = "../"
-    t = cabeza(f"{p['nombre']} · Última Risa", p["lead"], pre)
+    titulo, desc = SEO[p["id"]]
+    ruta = f"productos/{p['slug']}.html"
+    ld = migas_datos([("Inicio", ""), (p["nombre"], ruta)])
+    if DOMINIO and pagos().get(p["id"]):
+        ld.append({"@context": "https://schema.org", "@type": "Product", "name": p["nombre"], "description": desc,
+                   "image": absoluta(f"img/productos/{p['id']}-portada.jpg"), "brand": {"@type": "Brand", "name": "Última Risa"},
+                   "offers": {"@type": "Offer", "price": p["precio"].replace(",", "."), "priceCurrency": "EUR",
+                              "availability": "https://schema.org/InStock", "url": absoluta(ruta)}})
+    t = cabeza(titulo, desc, pre, ruta, ld)
+    relacionadas = "".join(f'<li><a href="{pre}guias/{g["slug"]}.html">{E(g["titulo"])}</a></li>' for g in GUIAS if g["producto"] == p["id"])
     dentro = "".join(f'<div class="item"><span class="n">{i:02d}</span><h3>{E(a)}</h3><p>{E(b)}</p></div>' for i, (a, b) in enumerate(p["dentro"], 1))
     pasos = "".join(f'<div class="step"><div class="n">{i}</div><h3>{E(a)}</h3><p>{E(b)}</p></div>' for i, (a, b) in enumerate(p["pasos"], 1))
     si = "".join(f"<li>{E(x)}</li>" for x in p["si"]); no = "".join(f"<li>{E(x)}</li>" for x in p["no"])
-    mu = "".join(f'<figure><img src="{pre}img/productos/{p["id"]}-muestra-{i}.jpg" alt="Página de muestra: {E(c)}" loading="lazy"><figcaption>{E(c)}</figcaption></figure>' for i, c in enumerate(p["muestras"], 1))
+    mu = "".join(f'<figure><img src="{pre}img/productos/{p["id"]}-muestra-{i}.jpg" alt="Página de muestra: {E(c)}" loading="lazy" {medidas(f"img/productos/{p['id']}-muestra-{i}.jpg")}><figcaption>{E(c)}</figcaption></figure>' for i, c in enumerate(p["muestras"], 1))
     otros = "".join(tarjeta(o, pre) for o in PRODUCTOS if o["id"] != p["id"])
     t += f"""<div class="wrap"><p class="migas"><a href="{pre}index.html">Inicio</a> / {E(p['nombre'])}</p>
 <section class="hero" style="border:0"><div><h1>{E(p['titular'])}</h1><p>{E(p['lead'])}</p>
 <button class="btn" data-comprar="{p['id']}">Lo quiero · {p['precio']} €</button><p class="small">{E(p['formato'])} · {p['paginas']} páginas · pago único</p></div>
-<div class="book"><img src="{pre}img/productos/{p['id']}-portada.jpg" alt="Portada de {E(p['nombre'])}"></div></section>
+<div class="book"><img src="{pre}img/productos/{p['id']}-portada.jpg" alt="Portada de {E(p['nombre'])}" fetchpriority="high" {medidas(f"img/productos/{p['id']}-portada.jpg")}></div></section>
 <section><h2>Qué hay <span>dentro</span></h2><div class="grid tres">{dentro}</div><div class="honesto">{p['honesto']}</div></section>
 <section><h2>Míralo <span>por dentro</span></h2><p class="lead">Tres de sus {p['paginas']} páginas. Pulsa para ampliar.</p><div class="muestras">{mu}</div></section>
 <section><h2>Cómo <span>se usa</span></h2><div class="steps">{pasos}</div><p class="small" style="margin-top:18px">Tiempo: {E(p['tiempo'])}</p></section>
@@ -202,7 +299,8 @@ def producto(p):
 <div class="buy"><div class="price">{p['precio']} €</div><p class="small">IVA incluido · pago único</p>
 <ul><li>PDF de {p['paginas']} páginas</li><li>{E(p['formato'].split(' · ')[0])}</li><li>Rellenable en pantalla o imprimible</li><li>Descarga inmediata tras el pago</li></ul>
 <button class="btn" data-comprar="{p['id']}">Comprar</button><p class="small">Antes de pagar te pediremos dos confirmaciones obligatorias.</p></div></section>
-<section><h2>Preguntas <span>frecuentes</span></h2>{faq(FAQ_COMUN)}</section>
+<section><h2>Guías <span>relacionadas</span></h2><ul class="enlaces">{relacionadas}</ul></section>
+<section><h2>Preguntas <span>frecuentes</span></h2>{faq(preguntas_portada())}</section>
 <section><h2>Los otros <span>cuadernos</span></h2><div class="productos">{otros}</div></section></div>
 <dialog class="compra" id="dlg-compra"><h3>{E(p['nombre'])}</h3><p class="small" style="margin-top:0">{p['precio']} € IVA incluido · PDF de {p['paginas']} páginas</p>
 <label><input type="checkbox" id="ck-cond"> <span>He leído y acepto las <a href="{pre}legal/condiciones.html" target="_blank" rel="noopener">condiciones de venta</a> y la <a href="{pre}legal/privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
@@ -248,10 +346,59 @@ LEGALES = {
 def legales():
     pre = "../"
     for slug, (tit, cuerpo) in LEGALES.items():
-        t = cabeza(f"{tit} · Última Risa", tit, pre)
+        t = cabeza(tit, f"{tit} de Última Risa.", pre, f"legal/{slug}.html", indexar='class="hueco"' not in cuerpo)
         t += f'<div class="wrap"><div class="legal"><p class="migas"><a href="{pre}index.html">Inicio</a> / {E(tit)}</p><h1>{E(tit)}</h1>{cuerpo}</div></div>'
         t += pie(pre)
         (RAIZ / "legal" / f"{slug}.html").write_text(t, encoding="utf-8")
+
+def guias():
+    pre = "../"
+    for g in GUIAS:
+        ruta = f"guias/{g['slug']}.html"
+        p = next(x for x in PRODUCTOS if x["id"] == g["producto"])
+        ld = migas_datos([("Inicio", ""), ("Guías", "guias/"), (g["corto"], ruta)]) + [faq_datos(g["faq"])]
+        if DOMINIO:
+            ld.append({"@context": "https://schema.org", "@type": "Article", "headline": g["titulo"], "description": g["desc"],
+                       "inLanguage": "es-ES", "datePublished": FECHA, "dateModified": FECHA, "image": absoluta("img/og.jpg"),
+                       "mainEntityOfPage": absoluta(ruta), "author": {"@type": "Organization", "name": "Última Risa", "url": absoluta("")},
+                       "publisher": {"@type": "Organization", "name": "Última Risa", "logo": {"@type": "ImageObject", "url": absoluta("img/logo.png")}}})
+        fuentes = "".join(f'<li><a href="{E(u)}" rel="noopener" target="_blank">{E(n)}</a></li>' for n, u in g["fuentes"])
+        grupo = next(s for _, s in GRUPOS if g["slug"] in s)
+        otras = [s for s in grupo if s != g["slug"]] + [x["slug"] for x in GUIAS if x["producto"] == g["producto"] and x["slug"] not in grupo]
+        otras += [s for s in ("como-validar-una-idea-de-negocio", "tengo-una-idea-de-negocio-por-donde-empezar", "como-poner-precio-a-un-servicio") if s not in otras and s != g["slug"]]
+        sigue = "".join(f'<li><a href="{s}.html">{E(POR_SLUG[s]["titulo"])}</a></li>' for s in otras[:4])
+        t = cabeza(g["titulo"], g["desc"], pre, ruta, ld, tipo="article")
+        t += f"""<div class="wrap"><article class="guia"><p class="migas"><a href="{pre}index.html">Inicio</a> / <a href="./">Guías</a> / {E(g['corto'])}</p>
+<h1>{E(g['h1'])}</h1><p class="small">Última Risa · Actualizado el <time datetime="{FECHA}">{FECHA_TXT}</time></p>
+<p class="intro">{E(g['intro'])}</p>{g['cuerpo']}
+<aside class="caja"><h2>Para hacerlo <span>sobre el papel</span></h2><p><b>{E(p['nombre'])}</b>. {E(p['corto'])} PDF de {p['paginas']} páginas, {p['precio']} €.</p><a class="btn" href="{pre}productos/{p['slug']}.html">Ver por dentro</a></aside>
+<h2>Preguntas frecuentes</h2>{faq(g['faq'])}
+<h2>Fuentes</h2><ul>{fuentes}</ul>
+<h2>Sigue por aquí</h2><ul>{sigue}</ul></article></div>"""
+        t += pie(pre)
+        (RAIZ / "guias" / f"{g['slug']}.html").write_text(t, encoding="utf-8")
+    t = cabeza("Guías para empezar un negocio desde cero", "Guías sencillas para emprendedores principiantes: validar una idea, poner precio, hacer una oferta, vencer el miedo y conseguir el primer cliente.", pre, "guias/",
+               migas_datos([("Inicio", ""), ("Guías", "guias/")]))
+    t += f"""<div class="wrap"><section style="border:0"><p class="migas"><a href="{pre}index.html">Inicio</a> / Guías</p>
+<h1 class="titulo">Guías para empezar un <span>negocio desde cero</span></h1><p class="lead">Respuestas cortas, con fuentes y sin promesas. Elige según el punto en el que estés.</p>
+<div class="grid">{lista_guias(pre)}</div></section></div>"""
+    t += pie(pre)
+    (RAIZ / "guias" / "index.html").write_text(t, encoding="utf-8")
+
+def extras():
+    t = cabeza("Página no encontrada", "La página que buscas no existe.", "/", indexar=False)
+    t += """<div class="wrap"><section style="border:0"><h1 class="titulo">Esta página <span>no existe</span></h1>
+<p class="lead">Puede que el enlace esté mal escrito. <a href="/">Volver al inicio</a> o <a href="/guias/">ver las guías</a>.</p></section></div>"""
+    (RAIZ / "404.html").write_text(t + pie("/"), encoding="utf-8")
+    robots = "User-agent: *\nAllow: /\n"
+    mapa = RAIZ / "sitemap.xml"
+    if DOMINIO:
+        robots += f"\nSitemap: {absoluta('sitemap.xml')}\n"
+        urls = "".join(f"<url><loc>{absoluta(r)}</loc><lastmod>{FECHA}</lastmod></url>\n" for r in PAGINAS)
+        mapa.write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8")
+    else:
+        mapa.unlink(missing_ok=True)
+    (RAIZ / "robots.txt").write_text(robots, encoding="utf-8")
 
 JS_PAGO = """// Enlaces de pago por producto (p. ej., Payment Links de Stripe). Vacíos hasta elegir plataforma.
 // Mientras estén vacíos, el botón de pagar no lleva a ningún sitio.
@@ -276,7 +423,8 @@ JS_WEB = """(function(){
 """
 
 def main():
-    for sub in ("productos", "legal", "js"):
+    PAGINAS.clear()
+    for sub in ("productos", "legal", "js", "guias"):
         (RAIZ / sub).mkdir(parents=True, exist_ok=True)
     pago = RAIZ / "js" / "pago.js"
     if not pago.exists():
@@ -285,8 +433,12 @@ def main():
     inicio()
     for p in PRODUCTOS:
         producto(p)
+    guias()
     legales()
-    print("Web generada en", RAIZ)
+    extras()
+    print("Web generada en", RAIZ, "·", len(PAGINAS), "páginas indexables")
+    if not DOMINIO:
+        print("AVISO: falta DOMINIO: sin canónicas, sitemap ni imagen al compartir.")
 
 if __name__ == "__main__":
     main()
