@@ -12,7 +12,8 @@ E = html.escape
 
 # Dirección pública de la web, sin barra final (p. ej. "https://midominio.es").
 # Sin ella no se generan canónicas, sitemap ni las direcciones de compartir.
-DOMINIO = os.environ.get("DOMINIO", "").rstrip("/")
+# Por defecto es el dominio real (www y http redirigen a él); DOMINIO="" lo desactiva.
+DOMINIO = os.environ.get("DOMINIO", "https://ultimarisa.es").rstrip("/")
 
 # Perfiles oficiales de la marca (direcciones completas). Vacío hasta que existan:
 # cuando haya, se añaden a los datos de Organization (sameAs) para que los
