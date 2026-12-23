@@ -16,7 +16,11 @@ Fuentes Anton e Inter con licencia SIL Open Font License (`public/fonts/OFL-*.tx
 ## Buscadores (SEO)
 
 - Antes de publicar, poner el dominio en `DOMINIO` (`generar.py`) y volver a generar: crea canónicas, `sitemap.xml`, datos estructurados e imagen al compartir.
-- Las guías están en `guias.py` (una por grupo de búsquedas); la fecha de actualización es `FECHA`.
-- Las páginas legales con huecos llevan `noindex` hasta que se completen.
+- Las guías están en `guias.py` y `guias2.py` (una por grupo de búsquedas). Cada guía puede llevar su propia `fecha`; si no, usa `FECHA`. Al cambiar el contenido de una guía, actualizar su fecha.
+- Las páginas legales llevan `noindex` mientras tengan huecos `[…]` o el aviso «Borrador». Al completarlas, quitar `BORRADOR` de su texto en `generar.py` para que se indexen.
+- Imágenes para compartir (una por guía y producto) e iconos: `python herramientas/imagenes.py` (necesita Pillow). Repetirlo si cambian títulos de guías o productos.
+- Cuando existan perfiles de la marca (YouTube, Instagram, etc.), ponerlos en `REDES` (`generar.py`) y volver a generar.
+- Con `DOMINIO` también se genera `llms.txt` (resumen de la web para asistentes de IA) y `site.webmanifest` se genera siempre.
+- Pasos para publicar, en orden: `ultima-risa/docs/LANZAMIENTO.md` (carpeta del proyecto, fuera de este repositorio).
 - Los datos de producto (precio y disponibilidad) para buscadores solo se añaden cuando hay enlace de pago.
 - Después de publicar: alta en Google Search Console y Bing Webmaster Tools y envío del sitemap.

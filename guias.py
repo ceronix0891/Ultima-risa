@@ -11,13 +11,17 @@ FECHA_TXT = "21 de diciembre de 2026"
 GRUPOS = [
     ("Tengo una idea", ["tengo-una-idea-de-negocio-por-donde-empezar",
                         "como-saber-si-mi-idea-de-negocio-es-buena",
+                        "plan-de-negocio-en-una-pagina-plantilla",
+                        "ideas-de-negocio-de-servicios-para-empezar",
                         "como-empezar-un-negocio-desde-cero-sin-dinero"]),
     ("Quiero validarla", ["como-validar-una-idea-de-negocio",
                           "preguntas-para-validar-una-idea-de-negocio"]),
     ("Me cuesta arrancar", ["miedo-a-emprender",
                             "como-dejar-de-procrastinar-con-tu-proyecto"]),
     ("Quiero vender", ["como-poner-precio-a-un-servicio",
+                       "que-es-una-propuesta-de-valor-y-como-escribirla",
                        "como-hacer-una-oferta-de-servicios",
+                       "cuando-darse-de-alta-como-autonomo",
                        "como-conseguir-tu-primer-cliente"]),
     ("Usar IA", ["prompts-de-ia-para-emprendedores"]),
 ]
@@ -337,3 +341,7 @@ GUIAS = [
     ("Microsoft: escribir un buen prompt", "https://support.microsoft.com/en-us/microsoft-365-copilot/write-a-great-prompt-in-microsoft-365-copilot")],
 },
 ]
+
+# Segunda tanda (23-12-2026)
+from guias2 import NUEVAS, FECHA2
+GUIAS += NUEVAS

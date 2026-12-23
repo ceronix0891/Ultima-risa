@@ -14,6 +14,11 @@ E = html.escape
 # Sin ella no se generan canónicas, sitemap ni las direcciones de compartir.
 DOMINIO = os.environ.get("DOMINIO", "").rstrip("/")
 
+# Perfiles oficiales de la marca (direcciones completas). Vacío hasta que existan:
+# cuando haya, se añaden a los datos de Organization (sameAs) para que los
+# buscadores relacionen la web con sus perfiles.
+REDES = []
+
 # Título y descripción que ve el buscador en cada producto.
 SEO = {
  "libreta": ("Cuaderno para emprendedores en PDF: tu primera idea", "¿Tienes una idea de negocio y no sabes cómo empezar? Cuaderno guiado en PDF rellenable para dar tu primer paso esta semana. 40 páginas, 2,99 €."),
@@ -23,6 +28,13 @@ SEO = {
  "oferta": ("Plantilla de oferta de servicios en PDF con ejemplos", "Plantilla para explicar qué vendes, a quién y por cuánto en una página, con cálculo de tarifa y 10 ejemplos inventados. 40 páginas, 4,99 €."),
 }
 POR_SLUG = {g["slug"]: g for g in GUIAS}
+FECHA_WEB = max([FECHA] + [g.get("fecha", FECHA) for g in GUIAS])
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+LASTMOD = {}  # ruta -> fecha de última modificación (sitemap)
+
+def fecha_txt(iso):
+    a, m, d = iso.split("-")
+    return f"{int(d)} de {MESES[int(m) - 1]} de {a}"
 PAGINAS = []  # rutas que van al sitemap
 
 PRODUCTOS = [
@@ -184,14 +196,14 @@ def faq_datos(items):
     return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
 
-def cabeza(titulo, desc, pre, ruta=None, ld=(), tipo="website", indexar=True):
+def cabeza(titulo, desc, pre, ruta=None, ld=(), tipo="website", indexar=True, imagen="img/og.jpg"):
     if len(titulo) + 14 <= 62 and "Última Risa" not in titulo:
         titulo += " · Última Risa"
     seo = f'<meta name="robots" content="{"index,follow,max-image-preview:large" if indexar else "noindex,follow"}">'
     if ruta is not None and DOMINIO:
         url = absoluta(ruta)
         seo += f'<link rel="canonical" href="{url}"><meta property="og:url" content="{url}">'
-        seo += f'<meta property="og:image" content="{absoluta("img/og.jpg")}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+        seo += f'<meta property="og:image" content="{absoluta(imagen)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
         seo += f'<meta name="twitter:card" content="summary_large_image">'
     if ruta is not None and indexar:
         PAGINAS.append(ruta)
@@ -199,7 +211,7 @@ def cabeza(titulo, desc, pre, ruta=None, ld=(), tipo="website", indexar=True):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(titulo)}</title><meta name="description" content="{E(desc)}">
 {seo}<meta name="theme-color" content="#000000">
-<link rel="icon" href="{pre}img/favicon.png"><link rel="preload" href="{pre}fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="{pre}img/favicon.png"><link rel="apple-touch-icon" href="{pre}img/apple-touch-icon.png"><link rel="manifest" href="{pre}site.webmanifest"><link rel="preload" href="{pre}fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{pre}css/estilo.css">
 <meta property="og:type" content="{tipo}"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Última Risa">
 <meta property="og:title" content="{E(titulo)}"><meta property="og:description" content="{E(desc)}">
@@ -243,7 +255,10 @@ def inicio():
     pre = ""
     ld = []
     if DOMINIO:
-        ld = [{"@context": "https://schema.org", "@type": "Organization", "name": "Última Risa", "url": absoluta(""), "logo": absoluta("img/logo.png")},
+        org = {"@context": "https://schema.org", "@type": "Organization", "name": "Última Risa", "url": absoluta(""), "logo": absoluta("img/logo.png")}
+        if REDES:
+            org["sameAs"] = list(REDES)
+        ld = [org,
               {"@context": "https://schema.org", "@type": "WebSite", "name": "Última Risa", "url": absoluta(""), "inLanguage": "es-ES"}]
     t = cabeza("Última Risa · Cuadernos para empezar un negocio", "¿Tienes una idea de negocio y no sabes cómo empezar? Cuadernos en PDF y guías para validarla, poner precio y dar el primer paso. Sin promesas de riqueza.", pre, "", ld + [faq_datos(preguntas_portada())])
     tarjetas = "".join(tarjeta(p, pre) for p in PRODUCTOS)
@@ -280,7 +295,7 @@ def producto(p):
                    "image": absoluta(f"img/productos/{p['id']}-portada.jpg"), "brand": {"@type": "Brand", "name": "Última Risa"},
                    "offers": {"@type": "Offer", "price": p["precio"].replace(",", "."), "priceCurrency": "EUR",
                               "availability": "https://schema.org/InStock", "url": absoluta(ruta)}})
-    t = cabeza(titulo, desc, pre, ruta, ld)
+    t = cabeza(titulo, desc, pre, ruta, ld, imagen=f"img/og/{p['id']}.jpg")
     relacionadas = "".join(f'<li><a href="{pre}guias/{g["slug"]}.html">{E(g["titulo"])}</a></li>' for g in GUIAS if g["producto"] == p["id"])
     dentro = "".join(f'<div class="item"><span class="n">{i:02d}</span><h3>{E(a)}</h3><p>{E(b)}</p></div>' for i, (a, b) in enumerate(p["dentro"], 1))
     pasos = "".join(f'<div class="step"><div class="n">{i}</div><h3>{E(a)}</h3><p>{E(b)}</p></div>' for i, (a, b) in enumerate(p["pasos"], 1))
@@ -346,7 +361,7 @@ LEGALES = {
 def legales():
     pre = "../"
     for slug, (tit, cuerpo) in LEGALES.items():
-        t = cabeza(tit, f"{tit} de Última Risa.", pre, f"legal/{slug}.html", indexar='class="hueco"' not in cuerpo)
+        t = cabeza(tit, f"{tit} de Última Risa.", pre, f"legal/{slug}.html", indexar='class="hueco"' not in cuerpo and 'class="borrador"' not in cuerpo)
         t += f'<div class="wrap"><div class="legal"><p class="migas"><a href="{pre}index.html">Inicio</a> / {E(tit)}</p><h1>{E(tit)}</h1>{cuerpo}</div></div>'
         t += pie(pre)
         (RAIZ / "legal" / f"{slug}.html").write_text(t, encoding="utf-8")
@@ -355,11 +370,14 @@ def guias():
     pre = "../"
     for g in GUIAS:
         ruta = f"guias/{g['slug']}.html"
+        fecha = g.get("fecha", FECHA)
+        LASTMOD[ruta] = fecha
+        imagen = f"img/og/guia-{g['slug']}.jpg"
         p = next(x for x in PRODUCTOS if x["id"] == g["producto"])
         ld = migas_datos([("Inicio", ""), ("Guías", "guias/"), (g["corto"], ruta)]) + [faq_datos(g["faq"])]
         if DOMINIO:
             ld.append({"@context": "https://schema.org", "@type": "Article", "headline": g["titulo"], "description": g["desc"],
-                       "inLanguage": "es-ES", "datePublished": FECHA, "dateModified": FECHA, "image": absoluta("img/og.jpg"),
+                       "inLanguage": "es-ES", "datePublished": fecha, "dateModified": fecha, "image": absoluta(imagen),
                        "mainEntityOfPage": absoluta(ruta), "author": {"@type": "Organization", "name": "Última Risa", "url": absoluta("")},
                        "publisher": {"@type": "Organization", "name": "Última Risa", "logo": {"@type": "ImageObject", "url": absoluta("img/logo.png")}}})
         fuentes = "".join(f'<li><a href="{E(u)}" rel="noopener" target="_blank">{E(n)}</a></li>' for n, u in g["fuentes"])
@@ -367,9 +385,9 @@ def guias():
         otras = [s for s in grupo if s != g["slug"]] + [x["slug"] for x in GUIAS if x["producto"] == g["producto"] and x["slug"] not in grupo]
         otras += [s for s in ("como-validar-una-idea-de-negocio", "tengo-una-idea-de-negocio-por-donde-empezar", "como-poner-precio-a-un-servicio") if s not in otras and s != g["slug"]]
         sigue = "".join(f'<li><a href="{s}.html">{E(POR_SLUG[s]["titulo"])}</a></li>' for s in otras[:4])
-        t = cabeza(g["titulo"], g["desc"], pre, ruta, ld, tipo="article")
+        t = cabeza(g["titulo"], g["desc"], pre, ruta, ld, tipo="article", imagen=imagen)
         t += f"""<div class="wrap"><article class="guia"><p class="migas"><a href="{pre}index.html">Inicio</a> / <a href="./">Guías</a> / {E(g['corto'])}</p>
-<h1>{E(g['h1'])}</h1><p class="small">Última Risa · Actualizado el <time datetime="{FECHA}">{FECHA_TXT}</time></p>
+<h1>{E(g['h1'])}</h1><p class="small">Última Risa · Actualizado el <time datetime="{fecha}">{fecha_txt(fecha)}</time></p>
 <p class="intro">{E(g['intro'])}</p>{g['cuerpo']}
 <aside class="caja"><h2>Para hacerlo <span>sobre el papel</span></h2><p><b>{E(p['nombre'])}</b>. {E(p['corto'])} PDF de {p['paginas']} páginas, {p['precio']} €.</p><a class="btn" href="{pre}productos/{p['slug']}.html">Ver por dentro</a></aside>
 <h2>Preguntas frecuentes</h2>{faq(g['faq'])}
@@ -394,11 +412,21 @@ def extras():
     mapa = RAIZ / "sitemap.xml"
     if DOMINIO:
         robots += f"\nSitemap: {absoluta('sitemap.xml')}\n"
-        urls = "".join(f"<url><loc>{absoluta(r)}</loc><lastmod>{FECHA}</lastmod></url>\n" for r in PAGINAS)
+        urls = "".join(f"<url><loc>{absoluta(r)}</loc><lastmod>{LASTMOD.get(r, FECHA_WEB)}</lastmod></url>\n" for r in PAGINAS)
         mapa.write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8")
+        llms = ["# Última Risa", "", "> Cuadernos en PDF (a 5 € como máximo) y guías gratuitas para emprendedores principiantes en España: validar una idea, poner precio, hacer una oferta y conseguir el primer cliente. Los ejemplos son inventados y están marcados; no se prometen resultados.", "", "## Guías"]
+        llms += [f"- [{g['titulo']}]({absoluta('guias/' + g['slug'] + '.html')}): {g['desc']}" for g in GUIAS]
+        llms += ["", "## Cuadernos en PDF"]
+        llms += [f"- [{p['nombre']}]({absoluta('productos/' + p['slug'] + '.html')}): {p['corto']} ({p['precio']} €)" for p in PRODUCTOS]
+        (RAIZ / "llms.txt").write_text("\n".join(llms) + "\n", encoding="utf-8")
     else:
         mapa.unlink(missing_ok=True)
+        (RAIZ / "llms.txt").unlink(missing_ok=True)
     (RAIZ / "robots.txt").write_text(robots, encoding="utf-8")
+    manifest = {"name": "Última Risa", "short_name": "Última Risa", "lang": "es-ES", "start_url": "/", "display": "browser",
+                "background_color": "#000000", "theme_color": "#000000",
+                "icons": [{"src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+    (RAIZ / "site.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 JS_PAGO = """// Enlaces de pago por producto (p. ej., Payment Links de Stripe). Vacíos hasta elegir plataforma.
 // Mientras estén vacíos, el botón de pagar no lleva a ningún sitio.
