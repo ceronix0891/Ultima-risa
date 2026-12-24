@@ -172,6 +172,38 @@ PRODUCTOS = [
    "muestras": ["Cálculo de la tarifa mínima", "Un ejemplo: fisioterapia", "La plantilla en blanco"]},
 ]
 
+# Página «Plantillas gratis»: (grupo, [(producto, página del PDF, título, para qué sirve)]).
+# Las miniaturas las hace herramientas/plantillas.py.
+PLANTILLAS = [
+  ("Para aclarar la idea", [
+    ("libreta", 8, "Tu idea en una frase", "Cuatro piezas para rellenar por separado y unir al final: quién, qué problema, qué usa hoy y qué harías tú."),
+    ("libreta", 10, "Hoja de supuestos", "Para escribir lo que das por hecho y ver qué comprobar primero."),
+    ("reto", 5, "Mi compromiso", "Hora, lugar y qué harás los días que no puedas."),
+  ]),
+  ("Para hablar con posibles clientes", [
+    ("libreta", 17, "Ficha de entrevista", "Preguntas ya escritas y espacio para apuntar lo que te cuenten. Son dos páginas."),
+    ("valida", 33, "Lista de comprobación de cada charla", "Qué preparar antes y qué apuntar después."),
+    ("valida", 37, "Tabla resumen de entrevistas", "Junta tres conversaciones en una página para ver qué se repite."),
+    ("valida", 38, "Hoja de decisión", "Seguir, ajustar o parar, según hechos y no según ganas."),
+  ]),
+  ("Para poner precio y ofrecerte", [
+    ("oferta", 14, "Cálculo de tarifa por hora", "Línea a línea, para saber tu mínimo como autónomo."),
+    ("oferta", 36, "Propuesta de servicios en una página", "Qué haces, para quién, qué incluye, precio y plazo. Son dos páginas."),
+    ("oferta", 22, "Mensaje de tres líneas", "Para escribir a una persona concreta sin parecer un anuncio."),
+  ]),
+  ("Para no dejarlo a medias", [
+    ("reto", 7, "Calendario de 30 días", "Una casilla para la tarea completa y otra para la versión de dos minutos."),
+    ("reto", 8, "Registro de minutos y ánimo", "Una línea por día, para ver tu avance."),
+  ]),
+]
+
+FAQ_PLANTILLAS = [
+  ("¿Tengo que registrarme para descargarlas?", "No. Cada enlace abre el PDF completo, sin registro y sin pedir tu correo."),
+  ("¿Se pueden rellenar en el ordenador?", "Sí. Son PDF con campos: se rellenan con Adobe Acrobat Reader o con el navegador. También puedes imprimirlos en A4 y escribir a mano."),
+  ("¿Están en Word o en Excel?", "No, solo en PDF. Para la tarifa por hora tienes además una calculadora en la web que hace la cuenta sola."),
+  ("¿Puedo usarlas en clase o en un taller?", "Sí, puedes imprimirlas y pasar el enlace a los participantes. No se pueden vender, modificar ni publicar como propias."),
+]
+
 FAQ_COMUN = [
   ("¿Qué formato tiene?", "Un PDF en tamaño A4. Puedes rellenarlo en pantalla con Adobe Acrobat Reader o el navegador, o imprimirlo y escribir a mano. En apps de notas como GoodNotes los campos no funcionan: allí se escribe a mano encima."),
   ("¿De verdad es gratis?", "Sí. Los cinco cuadernos se descargan completos, sin pagar, sin registro y sin dejar tu correo."),
@@ -254,7 +286,7 @@ def cabeza(titulo, desc, pre, ruta=None, ld=(), tipo="website", indexar=True, im
 {"".join(datos(o) for o in ld)}
 </head><body><a class="skip" href="#contenido">Saltar al contenido</a>
 <div class="wrap"><header class="top"><a class="brand" href="{casa(pre)}"><img src="{pre}img/logo-92.png" width="92" height="30" alt="">ÚLTIMA RISA</a>
-<nav class="menu" aria-label="Principal"><a href="{casa(pre)}#productos">Cuadernos</a><a href="{pre}guias/">Guías</a><a href="{casa(pre)}#preguntas">Preguntas</a>
+<nav class="menu" aria-label="Principal"><a href="{casa(pre)}#productos">Cuadernos</a><a href="{pre}plantillas.html">Plantillas</a><a href="{pre}guias/">Guías</a><a href="{casa(pre)}#preguntas">Preguntas</a>
 <a class="btn sm" href="{casa(pre)}#productos">Descargar gratis</a></nav></header></div><main id="contenido">"""
 
 PIE_GUIAS = ["tengo-una-idea-de-negocio-por-donde-empezar", "como-validar-una-idea-de-negocio", "como-empezar-un-negocio-desde-cero-sin-dinero",
@@ -278,7 +310,7 @@ def pie(pre):
     social = f'<div class="redes">{redes()}</div>' if REDES else ""
     return f"""</main><div class="wrap"><footer>
 <div class="pie-marca"><a class="brand" href="{casa(pre)}"><img src="{pre}img/logo-92.png" width="92" height="30" alt="">ÚLTIMA RISA</a><p>{E(MARCA)}</p>{social}</div>
-<nav aria-label="Cuadernos"><b>Cuadernos</b>{cuadernos}</nav>
+<nav aria-label="Cuadernos"><b>Cuadernos</b>{cuadernos}<a href="{pre}plantillas.html">Plantillas gratis</a></nav>
 <nav aria-label="Guías"><b>Guías</b>{enlaces}<a href="{pre}guias/">Todas las guías</a></nav>
 <nav aria-label="Marca y textos legales"><b>Última Risa</b><a href="{pre}sobre.html">Sobre la marca</a><a href="{casa(pre)}#preguntas">Preguntas</a><a href="mailto:{CORREO}">Contacto</a><a href="{pre}legal/aviso-legal.html">Aviso legal</a><a href="{pre}legal/privacidad.html">Privacidad</a><a href="{pre}legal/cookies.html">Cookies</a><a href="{pre}legal/condiciones.html">Condiciones de uso</a></nav>
 <p class="pie-nota">Historias ficticias creadas con IA · Material formativo, sin promesas de resultados</p></footer></div>
@@ -360,7 +392,7 @@ def inicio():
 <div class="pila" data-pila aria-hidden="true"><i class="chispa"></i><i class="chispa"></i><i class="chispa"></i><img src="img/productos/libreta-portada.webp" alt="" fetchpriority="high" {medidas("img/productos/libreta-portada.webp")}><img src="img/productos/valida-portada.webp" alt="" {medidas("img/productos/valida-portada.webp")}><img src="img/productos/reto-portada.webp" alt="" {medidas("img/productos/reto-portada.webp")}></div>
 </section>
 <section id="productos"><h2>5 cuadernos, <span>todos gratis</span></h2><p class="lead">Herramientas pequeñas para un primer paso. Se descargan completos, sin registro. Empieza por la libreta o elige el que te haga falta ahora.</p>
-<div class="productos">{tarjetas}</div></section>
+<div class="productos">{tarjetas}</div><p class="small" style="margin-top:22px;font-size:.95rem">¿Solo necesitas una hoja? Mira las <a href="plantillas.html">plantillas gratis sueltas</a>.</p></section>
 <section id="guias"><h2>¿En qué <span>punto estás?</span></h2><p class="lead">Elige tu punto del camino, desde la primera idea hasta el primer cliente, y verás las guías que te sirven ahora.</p>
 {camino(pre)}</section>
 <section id="historia" class="story"><div><h2>Leo apuntó su primer paso <span>esa misma noche.</span></h2>
@@ -471,6 +503,30 @@ def sobre():
     t += pie(pre)
     (RAIZ / "sobre.html").write_text(t, encoding="utf-8")
 
+def plantillas():
+    pre, ruta = "", "plantillas.html"
+    total = sum(len(h) for _, h in PLANTILLAS)
+    ld = migas_datos([("Inicio", ""), ("Plantillas gratis", ruta)]) + [faq_datos(FAQ_PLANTILLAS)]
+    t = cabeza(f"Plantillas para emprendedores gratis: {total} hojas en PDF", f"{total} plantillas gratis en PDF rellenable para emprendedores: ficha de entrevista, propuesta de servicios, tarifa por hora, calendario y más. Sin registro.", pre, ruta, ld, imagen="img/og/plantillas.jpg")
+    cuerpo = ""
+    for grupo, hojas in PLANTILLAS:
+        tarjetas = ""
+        for pid, pag, nombre, para in hojas:
+            p = next(x for x in PRODUCTOS if x["id"] == pid)
+            img = f"img/plantillas/{pid}-{pag}.webp"
+            tarjetas += f"""<li class="hoja"><a class="mini" href="{DESCARGAS[pid]}#page={pag}" tabindex="-1" aria-hidden="true"><img src="{img}" alt="" loading="lazy" {medidas(img)}></a>
+<div><h3>{E(nombre)}</h3><p>{E(para)}</p><a class="abrir" href="{DESCARGAS[pid]}#page={pag}">Abrir la plantilla<span class="oculto"> {E(nombre)}</span></a><p class="small">Página {pag} de <a href="productos/{p['slug']}.html">{E(p['nombre'])}</a></p></div></li>"""
+        cuerpo += f'<section><h2>{E(grupo)}</h2><ul class="hojas">{tarjetas}</ul></section>'
+    t += f"""<div class="wrap"><section style="border:0"><p class="migas"><a href="{casa(pre)}">Inicio</a> / Plantillas gratis</p>
+<h1 class="titulo">Plantillas para emprendedores, <span>gratis y en PDF</span></h1><p class="lead">{total} hojas para rellenar en pantalla o imprimir, sacadas de nuestros cuadernos. Abre la que necesites: sin registro y sin dejar tu correo.</p>
+<p class="small">Cada enlace abre el cuaderno por esa página. Si tu móvil lo abre por el principio, ve al número que indicamos.</p></section>
+{cuerpo}
+<section><h2>Cómo <span>usarlas</span></h2><div class="steps"><div class="step"><div class="n">1</div><h3>Elige una</h3><p>La del punto en el que estás. No hace falta rellenarlas todas.</p></div><div class="step"><div class="n">2</div><h3>Guarda tu copia</h3><p>Descarga el PDF antes de escribir, para no perder lo que rellenes.</p></div><div class="step"><div class="n">3</div><h3>Úsala con alguien</h3><p>Una ficha rellena de memoria vale poco. Llévala a una conversación real.</p></div></div>
+<p class="small" style="margin-top:18px">¿Buscas una plantilla de plan de negocio? La tienes explicada en <a href="guias/plan-de-negocio-en-una-pagina-plantilla.html">plan de negocio de una página</a>. Para la tarifa, prueba la <a href="guias/calculadora-tarifa-por-hora-autonomo.html">calculadora</a>.</p></section>
+<section><h2>Preguntas <span>frecuentes</span></h2>{faq(FAQ_PLANTILLAS)}</section></div>"""
+    t += pie(pre)
+    (RAIZ / ruta).write_text(t, encoding="utf-8")
+
 def legales():
     pre = "../"
     for slug, (tit, cuerpo) in LEGALES.items():
@@ -529,6 +585,7 @@ def extras():
         mapa.write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8")
         llms = ["# Última Risa", "", "> Última Risa es una marca de cuadernos en PDF y guías, todo gratis, para quien empieza su primer negocio en España. Los cinco cuadernos son gratuitos y se descargan sin registro. Temas: validar una idea, poner precio, hacer una oferta y conseguir el primer cliente. Los ejemplos son inventados y están marcados; no se prometen resultados.", "", "## Guías"]
         llms += [f"- [{g['titulo']}]({absoluta('guias/' + g['slug'] + '.html')}): {g['desc']}" for g in GUIAS]
+        llms += ["", "## Plantillas", f"- [Plantillas para emprendedores gratis en PDF]({absoluta('plantillas.html')}): " + ", ".join(h[2].lower() for _, x in PLANTILLAS for h in x)]
         llms += ["", "## Cuadernos en PDF"]
         llms += [f"- [{p['nombre']}]({absoluta('productos/' + p['slug'] + '.html')}): {p['corto']} (gratis)" for p in PRODUCTOS]
         (RAIZ / "llms.txt").write_text("\n".join(llms) + "\n", encoding="utf-8")
@@ -609,6 +666,7 @@ def main():
         producto(p)
     guias()
     sobre()
+    plantillas()
     legales()
     extras()
     print("Web generada en", RAIZ, "·", len(PAGINAS), "páginas indexables")

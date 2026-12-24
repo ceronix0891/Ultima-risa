@@ -11,7 +11,7 @@
 - [Miedo a emprender: cómo superarlo y dar el primer paso](https://ultimarisa.es/guias/miedo-a-emprender.html): Tengo miedo a emprender un negocio: cómo separar los riesgos reales de la vergüenza y el qué dirán, y dar un paso pequeño igualmente.
 - [Cómo dejar de procrastinar con tu proyecto](https://ultimarisa.es/guias/como-dejar-de-procrastinar-con-tu-proyecto.html): Cómo dejar de procrastinar con un proyecto que llevas meses aplazando: versión mínima de 2 minutos, hora fija y planes «si… entonces…».
 - [Cómo poner precio a un servicio: calcula tu tarifa por hora](https://ultimarisa.es/guias/como-poner-precio-a-un-servicio.html): Cómo poner precio a un servicio y calcular tu tarifa por hora como autónomo en 2026, con ejemplo hecho, formas de cobrar y errores habituales.
-- [Cómo hacer una oferta de servicios: plantilla](https://ultimarisa.es/guias/como-hacer-una-oferta-de-servicios.html): Cómo hacer una oferta de servicios en una página: las partes que no pueden faltar, una plantilla de propuesta de valor y un ejemplo.
+- [Cómo hacer una oferta de servicios: plantilla y ejemplos](https://ultimarisa.es/guias/como-hacer-una-oferta-de-servicios.html): Cómo hacer una oferta o propuesta de servicios en una página: qué debe incluir, plantilla para copiar, tres ejemplos y errores que la estropean.
 - [Cómo conseguir tu primer cliente sin pagar anuncios](https://ultimarisa.es/guias/como-conseguir-tu-primer-cliente.html): Cómo conseguir mi primer cliente como freelance: empezar por quien ya te conoce, tres mensajes completos y lo que dice la ley sobre enviar publicidad.
 - [Prompts de ChatGPT para emprendedores: 15 ejemplos](https://ultimarisa.es/guias/prompts-de-ia-para-emprendedores.html): 15 prompts de IA para emprendedores principiantes (ChatGPT, Claude, Gemini, Copilot): de aclarar tu idea a escribir tu oferta, y cómo revisarlos.
 - [Qué es una propuesta de valor y cómo escribir la tuya](https://ultimarisa.es/guias/que-es-una-propuesta-de-valor-y-como-escribirla.html): Qué es una propuesta de valor, cómo escribirla en una frase y qué errores evitar si empiezas sin clientes ni testimonios. Con plantilla y ejemplo inventado.
@@ -21,6 +21,9 @@
 - [Mensaje para ofrecer tus servicios: 7 ejemplos para copiar](https://ultimarisa.es/guias/mensajes-para-ofrecer-tus-servicios.html): Ejemplos de mensaje para ofrecer tus servicios por WhatsApp, correo o en persona, con asuntos de correo y qué contestar si te preguntan el precio.
 - [Validar una idea de negocio con IA: qué sí y qué no](https://ultimarisa.es/guias/validar-una-idea-de-negocio-con-ia.html): Cómo usar ChatGPT, Claude o Gemini para validar una idea de negocio sin engañarte: qué puede hacer la IA, qué no, y prompts para cada paso.
 - [Calculadora de tarifa por hora para autónomos y freelance](https://ultimarisa.es/guias/calculadora-tarifa-por-hora-autonomo.html): Calcula cuánto cobrar por hora como autónomo o freelance en España: pon lo que quieres ganar, tu cuota, tus gastos y las horas que facturas.
+
+## Plantillas
+- [Plantillas para emprendedores gratis en PDF](https://ultimarisa.es/plantillas.html): tu idea en una frase, hoja de supuestos, mi compromiso, ficha de entrevista, lista de comprobación de cada charla, tabla resumen de entrevistas, hoja de decisión, cálculo de tarifa por hora, propuesta de servicios en una página, mensaje de tres líneas, calendario de 30 días, registro de minutos y ánimo
 
 ## Cuadernos en PDF
 - [La libreta de la primera idea](https://ultimarisa.es/productos/la-libreta-de-la-primera-idea.html): De «tengo una idea» a «ya hablé con 3 personas y sé mi primer paso». (gratis)

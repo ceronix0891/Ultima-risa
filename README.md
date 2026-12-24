@@ -17,7 +17,7 @@ Fuentes Anton e Inter con licencia SIL Open Font License (`public/fonts/OFL-*.tx
 ## Buscadores (SEO)
 
 - El dominio (`DOMINIO` en `generar.py`) ya es `https://ultimarisa.es`: crea canónicas, `sitemap.xml`, datos estructurados e imagen al compartir. Con `DOMINIO=""` se desactiva.
-- Las guías están en `guias.py` y `guias2.py` (una por grupo de búsquedas). `guias3.py` amplía o retoca guías ya publicadas (`AMPLIADAS`) y `guias4.py` tiene las páginas nuevas del 24-12-2026, entre ellas la calculadora (`js/calculadora.js`, que genera `generar.py`). Cada guía puede llevar su propia `fecha`; si no, usa `FECHA`. Al cambiar el contenido de una guía, actualizar su fecha.
+- Las guías están en `guias.py` y `guias2.py` (una por grupo de búsquedas). `guias3.py` amplía o retoca guías ya publicadas (`AMPLIADAS`) y `guias4.py` tiene las páginas nuevas del 24-12-2026, entre ellas la calculadora (`js/calculadora.js`, que genera `generar.py`). `guias5.py` amplía las 6 guías que eran cortas. Las hojas de `plantillas.html` están en `PLANTILLAS` (`generar.py`) con su número de página del PDF; si cambia un PDF, revisar los números y ejecutar `herramientas/plantillas.py`. Cada guía puede llevar su propia `fecha`; si no, usa `FECHA`. Al cambiar el contenido de una guía, actualizar su fecha.
 - Las páginas legales llevan `noindex` mientras tengan huecos `[…]` o el aviso «Borrador». Al completarlas, quitar `BORRADOR` de su texto en `generar.py` para que se indexen.
 - Imágenes para compartir (una por guía y producto) e iconos: `python herramientas/imagenes.py` (necesita Pillow). Repetirlo si cambian títulos de guías o productos.
 - Cuando existan perfiles de la marca (YouTube, Instagram, etc.), ponerlos en `REDES` (`generar.py`) y volver a generar.

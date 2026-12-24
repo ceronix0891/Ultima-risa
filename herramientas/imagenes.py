@@ -94,6 +94,21 @@ def og_guia(g):
     im.save(IMG / "og" / f"guia-{g['slug']}.jpg", quality=86, optimize=True)
 
 
+def og_plantillas():
+    im, d = lienzo()
+    marca(im, d)
+    hojas = [h for _, x in generar.PLANTILLAS for h in x]
+    for i, l in enumerate(("PLANTILLAS PARA", "EMPRENDEDORES")):
+        d.text((64, 220 + i * 92), l, font=F(76), fill=CREMA)
+    d.text((64, 420), f"{len(hojas)} HOJAS EN PDF · GRATIS", font=F(40), fill=ORO)
+    for i, (pid, pag, *_) in enumerate((hojas[0], hojas[5], hojas[10])):
+        c = Image.open(IMG / "plantillas" / f"{pid}-{pag}.webp").convert("RGBA")
+        c.thumbnail((290, 400))
+        c = c.rotate((8, 0, -7)[i], expand=True, resample=Image.BICUBIC)
+        im.paste(c, ((640, 760, 860)[i], (60, 120, 170)[i]), c)
+    im.save(IMG / "og" / "plantillas.jpg", quality=86, optimize=True)
+
+
 def iconos():
     logo = Image.open(IMG / "logo.png").convert("RGBA")
     for nombre, lado in (("apple-touch-icon", 180), ("icon-192", 192), ("icon-512", 512)):
@@ -128,5 +143,6 @@ if __name__ == "__main__":
         og_producto(p)
     for g in generar.GUIAS:
         og_guia(g)
+    og_plantillas()
     iconos()
-    print("Imágenes generadas:", 1 + len(generar.PRODUCTOS) + len(generar.GUIAS), "para compartir y 3 iconos")
+    print("Imágenes generadas:", 2 + len(generar.PRODUCTOS) + len(generar.GUIAS), "para compartir y 3 iconos")

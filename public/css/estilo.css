@@ -227,3 +227,13 @@ ul.enlaces li{margin:8px 0}
 @keyframes sube{from{transform:translateY(10px);opacity:0}}
 .escena{overflow:visible}
 @media(max-width:760px){.hero.portada:before{display:none}}
+
+/* plantillas sueltas */
+.hojas{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:24px}
+.hoja{display:grid;grid-template-columns:112px 1fr;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;transition:.2s}
+.hoja:hover{border-color:#4a3a10}
+.hoja .mini img{width:112px;border-radius:4px;box-shadow:0 6px 18px #000;transition:.2s}.hoja:hover .mini img{transform:rotate(-2deg) scale(1.04)}
+.hoja h3{font-size:1.2rem;margin-bottom:6px}.hoja p{color:var(--dim);font-size:.92rem}
+.hoja .abrir{display:inline-block;margin-top:10px;font-weight:600}
+.hoja .small{font-size:.8rem;color:var(--mute);margin-top:6px}.hoja .small a{color:var(--mute)}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

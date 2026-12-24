@@ -352,3 +352,4 @@ GUIAS += NUEVAS
 # Tercera y cuarta tanda (24-12-2026): ampliaciones (guias3.py) y páginas nuevas (guias4.py)
 from guias3 import aplicar, FECHA3
 GUIAS = aplicar(GUIAS)
+from guias5 import aplicar5; GUIAS = aplicar5(GUIAS)
