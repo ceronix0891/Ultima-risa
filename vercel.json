@@ -3,7 +3,8 @@
   "trailingSlash": true,
   "redirects": [
     { "source": "/index.html", "destination": "/", "permanent": true },
-    { "source": "/guias/index.html", "destination": "/guias/", "permanent": true }
+    { "source": "/guias/index.html", "destination": "/guias/", "permanent": true },
+    { "source": "/legal/desistimiento.html", "destination": "/legal/condiciones.html", "permanent": true }
   ],
   "headers": [
     {

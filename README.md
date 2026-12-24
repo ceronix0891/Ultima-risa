@@ -1,18 +1,18 @@
 # Última Risa · web
 
-Web estática de Última Risa: cuadernos en PDF (uno gratuito y cuatro de pago, ≤ 5 €) y guías.
+Web estática de Última Risa: 5 cuadernos en PDF y guías, todo gratis (decisión del dueño, 24-12-2026).
 
 - `public/` es lo que se publica (HTML, CSS, JS, imágenes y fuentes).
 - `generar.py` genera todas las páginas a partir de los datos de los productos: `python generar.py`.
 - Ver en local: `cd public && python -m http.server 4321` y abrir http://localhost:4321
-- Pagos: poner los enlaces de pago de cada producto en `public/js/pago.js`. Mientras estén vacíos, nadie puede comprar.
-- Los PDF de pago **no** están en este repositorio: se entregan desde la plataforma de pago. El único PDF público es la libreta gratuita (`public/descargas/`, lista `DESCARGAS` en `generar.py`). No poner ahí ninguno de pago.
+- Los cuadernos se descargan de `public/descargas/` (lista `DESCARGAS` en `generar.py`). Se construyen y aligeran en la carpeta del proyecto (`productos/_herramientas/build.py` y `aligerar.py`).
+- Portada interactiva: `camino()` en `generar.py` (textos en `PUNTOS`, guías en `GRUPOS`); ilustraciones de `productos/_herramientas/ilustraciones_web.py`. Sin JavaScript se ven todos los pasos.
 - Siguiente cuaderno («Próximamente»): `PROXIMO` en `generar.py`. Con `None` no se muestra.
 - Las páginas legales son borradores con huecos `[…]`: hay que completarlas y revisarlas antes de publicar.
 
 Fuentes Anton e Inter con licencia SIL Open Font License (`public/fonts/OFL-*.txt`).
 
-- Seguridad: `public/_headers` trae la CSP estricta y el resto de cabeceras (vale en Netlify y Cloudflare Pages; en otro alojamiento hay que ponerlas en su configuración). Probadas en Chrome sin errores. Los PDF de pago nunca van al repositorio (`.gitignore`) y la web no ejecuta nada de terceros.
+- Seguridad: `public/_headers` trae la CSP estricta y el resto de cabeceras (vale en Netlify y Cloudflare Pages; en otro alojamiento hay que ponerlas en su configuración). Probadas en Chrome sin errores. La web no ejecuta nada de terceros.
 
 ## Buscadores (SEO)
 
@@ -23,7 +23,7 @@ Fuentes Anton e Inter con licencia SIL Open Font License (`public/fonts/OFL-*.tx
 - Cuando existan perfiles de la marca (YouTube, Instagram, etc.), ponerlos en `REDES` (`generar.py`) y volver a generar.
 - Con `DOMINIO` también se genera `llms.txt` (resumen de la web para asistentes de IA) y `site.webmanifest` se genera siempre.
 - Pasos para publicar, en orden: `ultima-risa/docs/LANZAMIENTO.md` (carpeta del proyecto, fuera de este repositorio).
-- Los datos de producto (precio y disponibilidad) para buscadores solo se añaden en el cuaderno gratuito y en los que tengan enlace de pago.
+- Los datos de producto para buscadores llevan precio 0 €.
 - Después de publicar: alta en Google Search Console y Bing Webmaster Tools y envío del sitemap.
 
 ## Hosting (Vercel)

@@ -73,7 +73,7 @@ def og_producto(p):
     for l in lineas:
         d.text((64, y), l, font=f, fill=CREMA)
         y += int(n * 1.18)
-    d.text((64, y + 18), f"PDF · {p['paginas']} PÁGINAS · {generar.precio(p).upper()}", font=F(34), fill=ORO)
+    d.text((64, y + 18), f"PDF · {p['paginas']} PÁGINAS · GRATIS", font=F(34), fill=ORO)
     c = Image.open(IMG / "productos" / f"{p['id']}-portada.jpg").convert("RGBA")
     c.thumbnail((380, 520))
     c = c.rotate(5, expand=True, resample=Image.BICUBIC)

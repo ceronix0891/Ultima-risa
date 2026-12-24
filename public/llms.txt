@@ -1,6 +1,6 @@
 # Última Risa
 
-> Última Risa es una marca de cuadernos en PDF y guías gratuitas para quien empieza su primer negocio en España. Un cuaderno es gratuito y los demás cuestan 5 € como máximo. Temas: validar una idea, poner precio, hacer una oferta y conseguir el primer cliente. Los ejemplos son inventados y están marcados; no se prometen resultados.
+> Última Risa es una marca de cuadernos en PDF y guías, todo gratis, para quien empieza su primer negocio en España. Los cinco cuadernos son gratuitos y se descargan sin registro. Temas: validar una idea, poner precio, hacer una oferta y conseguir el primer cliente. Los ejemplos son inventados y están marcados; no se prometen resultados.
 
 ## Guías
 - [Tengo una idea de negocio y no sé cómo empezar: 5 pasos](https://ultimarisa.es/guias/tengo-una-idea-de-negocio-por-donde-empezar.html): Tienes una idea de negocio pero no sabes cómo empezar. Cinco pasos pequeños para esta semana, sin capital y sin plan de negocio de 40 páginas.
@@ -23,8 +23,8 @@
 - [Calculadora de tarifa por hora para autónomos y freelance](https://ultimarisa.es/guias/calculadora-tarifa-por-hora-autonomo.html): Calcula cuánto cobrar por hora como autónomo o freelance en España: pon lo que quieres ganar, tu cuota, tus gastos y las horas que facturas.
 
 ## Cuadernos en PDF
-- [La libreta de la primera idea](https://ultimarisa.es/productos/la-libreta-de-la-primera-idea.html): De «tengo una idea» a «ya hablé con 3 personas y sé mi primer paso». (Gratis)
-- [Reto de 30 días: el primer paso](https://ultimarisa.es/productos/reto-de-30-dias.html): Una tarea pequeña al día, de tu idea a una primera conversación con un cliente real. (3,99 €)
-- [Valida tu idea en 3 conversaciones](https://ultimarisa.es/productos/valida-tu-idea-en-3-conversaciones.html): Cómo preguntar sin que te digan que sí por quedar bien. (4,99 €)
-- [30 prompts de IA para emprendedores principiantes](https://ultimarisa.es/productos/30-prompts-de-ia-para-emprender.html): Para escribir tu oferta, tus mensajes y tu plan más rápido. No para dejar de pensar. (3,99 €)
-- [Tu primera oferta en una página](https://ultimarisa.es/productos/tu-primera-oferta-en-una-pagina.html): Qué vendes, a quién y por cuánto, en una sola página. (4,99 €)
+- [La libreta de la primera idea](https://ultimarisa.es/productos/la-libreta-de-la-primera-idea.html): De «tengo una idea» a «ya hablé con 3 personas y sé mi primer paso». (gratis)
+- [Reto de 30 días: el primer paso](https://ultimarisa.es/productos/reto-de-30-dias.html): Una tarea pequeña al día, de tu idea a una primera conversación con un cliente real. (gratis)
+- [Valida tu idea en 3 conversaciones](https://ultimarisa.es/productos/valida-tu-idea-en-3-conversaciones.html): Cómo preguntar sin que te digan que sí por quedar bien. (gratis)
+- [30 prompts de IA para emprendedores principiantes](https://ultimarisa.es/productos/30-prompts-de-ia-para-emprender.html): Para escribir tu oferta, tus mensajes y tu plan más rápido. No para dejar de pensar. (gratis)
+- [Tu primera oferta en una página](https://ultimarisa.es/productos/tu-primera-oferta-en-una-pagina.html): Qué vendes, a quién y por cuánto, en una sola página. (gratis)
