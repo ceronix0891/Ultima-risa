@@ -15,14 +15,31 @@ E = html.escape
 # Por defecto es el dominio real (www y http redirigen a él); DOMINIO="" lo desactiva.
 DOMINIO = os.environ.get("DOMINIO", "https://ultimarisa.es").rstrip("/")
 
-# Perfiles oficiales de la marca (direcciones completas). Vacío hasta que existan:
-# cuando haya, se añaden a los datos de Organization (sameAs) para que los
-# buscadores relacionen la web con sus perfiles.
-REDES = []
+# Perfiles oficiales de la marca: ("Instagram", "https://..."). Vacío hasta que existan:
+# cuando haya, salen en el pie y en «Sobre», y en los datos de Organization (sameAs)
+# para que los buscadores relacionen la web con sus perfiles.
+REDES = [("Instagram", "https://www.instagram.com/ultima_risa/"),
+         ("YouTube", "https://www.youtube.com/channel/UCEWmyvgRz_cPFK1JvIUndww"),
+         ("TikTok", "https://www.tiktok.com/@ultima_risa")]
+
+# Correo público de contacto (elegido por el dueño el 24-12-2026).
+CORREO = "ultimarisa89@gmail.com"
+
+# Frase única de la marca: la misma en la web, en los datos estructurados y en redes.
+MARCA = "Última Risa es una marca de cuadernos en PDF y guías gratuitas para quien empieza su primer negocio en España."
+
+# PDF gratuitos (se sirven desde public/descargas/).
+DESCARGAS = {"libreta": "descargas/ultima-risa-libreta-primera-idea.pdf"}
+
+# Siguiente cuaderno, anunciado como «Próximamente». None = no se muestra nada.
+# Sin precio, páginas ni fecha hasta que el dueño los decida. La portada la hace
+# productos/_herramientas/proximo.py (en la carpeta del proyecto).
+PROXIMO = {"id": "kit", "n": "06", "nombre": "Kit para buscar tu primer cliente",
+           "corto": "Una hoja para llevar tus contactos, qué responder cuando alguien contesta y modelos de presupuesto. No garantiza clientes: te ayuda a buscarlos con orden."}
 
 # Título y descripción que ve el buscador en cada producto.
 SEO = {
- "libreta": ("Cuaderno para emprendedores en PDF: tu primera idea", "¿Tienes una idea de negocio y no sabes cómo empezar? Cuaderno guiado en PDF rellenable para dar tu primer paso esta semana. 40 páginas, 2,99 €."),
+ "libreta": ("Cuaderno para emprendedores en PDF gratis: tu primera idea", "¿Tienes una idea de negocio y no sabes cómo empezar? Descarga gratis este cuaderno en PDF rellenable de 40 páginas. Sin registro ni correo."),
  "reto": ("Reto de 30 días para emprender: planner en PDF", "Planner en PDF para dejar de aplazar tu idea: una tarea de 10 a 20 minutos al día hasta hablar con un cliente real. 44 páginas, 3,99 €."),
  "valida": ("Validar una idea de negocio: guía y guion en PDF", "Cómo validar tu idea de negocio con 3 conversaciones: guion, preguntas, mensajes y hojas de registro en PDF rellenable. 40 páginas, 4,99 €."),
  "prompts": ("30 prompts de IA para emprendedores en PDF", "Prompts para ChatGPT, Claude, Gemini o Copilot ordenados por idea, oferta y venta, con ejemplos y qué revisar. PDF de 44 páginas, 3,99 €."),
@@ -41,7 +58,7 @@ PAGINAS = []  # rutas que van al sitemap
 PRODUCTOS = [
   {"id": "libreta", "slug": "la-libreta-de-la-primera-idea", "n": "01",
    "nombre": "La libreta de la primera idea", "nombre_html": "La libreta de la <span>primera idea</span>",
-   "precio": "2,99", "paginas": 40, "formato": "Cuaderno guiado · PDF rellenable e imprimible (A4)",
+   "precio": "0", "paginas": 40, "formato": "Cuaderno guiado · PDF rellenable e imprimible (A4)",
    "corto": "De «tengo una idea» a «ya hablé con 3 personas y sé mi primer paso».",
    "titular": "Tu idea lleva meses en un cajón. Esta libreta te saca el primer paso.",
    "lead": "Un cuaderno guiado para hablar con 3 personas, aprender de ellas y decidir qué haces la próxima semana.",
@@ -160,8 +177,25 @@ FAQ_COMUN = [
   ("¿Es asesoramiento profesional?", "No. Es material formativo. Para temas fiscales, legales o de salud, consulta con un profesional."),
 ]
 
+def casa(pre):
+    """Enlace a la portada sin escribir index.html (evita URL duplicadas)."""
+    return pre or "./"
+
 def absoluta(ruta):
     return f"{DOMINIO}/{ruta}" if DOMINIO else ""
+
+def gratis(p):
+    return p["id"] in DESCARGAS
+
+def precio(p):
+    return "Gratis" if gratis(p) else f"{p['precio']} €"
+
+def peso(p):
+    mb = (RAIZ / DESCARGAS[p["id"]]).stat().st_size / 1e6
+    return f"{mb:.1f} MB".replace(".", ",")
+
+def boton_descarga(p, pre, texto="Descargar gratis"):
+    return f'<a class="btn" href="{pre}{DESCARGAS[p["id"]]}" download>{texto}</a>'
 
 def pagos():
     """Enlaces de pago activos, leídos de public/js/pago.js."""
@@ -175,6 +209,14 @@ def medidas(ruta):
     if d[:8] == b"\x89PNG\r\n\x1a\n":
         w, h = struct.unpack(">II", d[16:24])
         return f'width="{w}" height="{h}"'
+    if d[:4] == b"RIFF" and d[8:12] == b"WEBP":
+        if d[12:16] == b"VP8 ":
+            w, h = struct.unpack("<HH", d[26:30])
+            return f'width="{w & 0x3fff}" height="{h & 0x3fff}"'
+        if d[12:16] == b"VP8X":
+            w = 1 + int.from_bytes(d[24:27], "little"); h = 1 + int.from_bytes(d[27:30], "little")
+            return f'width="{w}" height="{h}"'
+        return ""
     i = 2
     while i < len(d):
         marca, largo = d[i + 1], struct.unpack(">H", d[i + 2:i + 4])[0]
@@ -218,16 +260,26 @@ def cabeza(titulo, desc, pre, ruta=None, ld=(), tipo="website", indexar=True, im
 <meta property="og:title" content="{E(titulo)}"><meta property="og:description" content="{E(desc)}">
 {"".join(datos(o) for o in ld)}
 </head><body><a class="skip" href="#contenido">Saltar al contenido</a>
-<div class="wrap"><header class="top"><a class="brand" href="{pre}index.html"><img src="{pre}img/logo.png" alt="">ÚLTIMA RISA</a>
-<nav class="menu" aria-label="Principal"><a href="{pre}index.html#productos">Cuadernos</a><a href="{pre}guias/">Guías</a><a href="{pre}index.html#preguntas">Preguntas</a>
-<a class="btn sm" href="{pre}index.html#productos">Ver los 5</a></nav></header></div><main id="contenido">"""
+<div class="wrap"><header class="top"><a class="brand" href="{casa(pre)}"><img src="{pre}img/logo-92.png" width="92" height="30" alt="">ÚLTIMA RISA</a>
+<nav class="menu" aria-label="Principal"><a href="{casa(pre)}#productos">Cuadernos</a><a href="{pre}guias/">Guías</a><a href="{casa(pre)}#preguntas">Preguntas</a>
+<a class="btn sm" href="{pre}productos/{PRODUCTOS[0]['slug']}.html">Libreta gratis</a></nav></header></div><main id="contenido">"""
+
+PIE_GUIAS = ["tengo-una-idea-de-negocio-por-donde-empezar", "como-validar-una-idea-de-negocio", "como-empezar-un-negocio-desde-cero-sin-dinero",
+             "calculadora-tarifa-por-hora-autonomo", "como-conseguir-tu-primer-cliente"]
+
+def redes():
+    return "".join(f'<a href="{E(u)}" rel="me noopener" target="_blank">{E(n)}</a>' for n, u in REDES)
 
 def pie(pre):
-    guias = "".join(f'<a href="{pre}guias/{g["slug"]}.html">{E(g["corto"])}</a>' for g in GUIAS)
-    return f"""</main><div class="wrap"><nav class="pie-guias" aria-label="Guías"><a href="{pre}guias/"><b>Guías:</b></a>{guias}</nav>
-<footer><div class="brand"><img src="{pre}img/logo.png" style="width:34px" alt="">ÚLTIMA RISA</div>
-<div>Historias ficticias creadas con IA · Material formativo, sin promesas de resultados</div>
-<div class="legales"><a href="{pre}legal/aviso-legal.html">Aviso legal</a><a href="{pre}legal/privacidad.html">Privacidad</a><a href="{pre}legal/cookies.html">Cookies</a><a href="{pre}legal/condiciones.html">Condiciones de venta</a><a href="{pre}legal/desistimiento.html">Desistir del contrato</a></div></footer></div>
+    cuadernos = "".join(f'<a href="{pre}productos/{p["slug"]}.html">{E(p["nombre"])}{" (gratis)" if gratis(p) else ""}</a>' for p in PRODUCTOS)
+    enlaces = "".join(f'<a href="{pre}guias/{s}.html">{E(POR_SLUG[s]["corto"])}</a>' for s in PIE_GUIAS)
+    social = f'<div class="redes">{redes()}</div>' if REDES else ""
+    return f"""</main><div class="wrap"><footer>
+<div class="pie-marca"><a class="brand" href="{casa(pre)}"><img src="{pre}img/logo-92.png" width="92" height="30" alt="">ÚLTIMA RISA</a><p>{E(MARCA)}</p>{social}</div>
+<nav aria-label="Cuadernos"><b>Cuadernos</b>{cuadernos}</nav>
+<nav aria-label="Guías"><b>Guías</b>{enlaces}<a href="{pre}guias/">Todas las guías</a></nav>
+<nav aria-label="Marca y textos legales"><b>Última Risa</b><a href="{pre}sobre.html">Sobre la marca</a><a href="{casa(pre)}#preguntas">Preguntas</a><a href="mailto:{CORREO}">Contacto</a><a href="{pre}legal/aviso-legal.html">Aviso legal</a><a href="{pre}legal/privacidad.html">Privacidad</a><a href="{pre}legal/cookies.html">Cookies</a><a href="{pre}legal/condiciones.html">Condiciones de venta</a><a href="{pre}legal/desistimiento.html">Desistir del contrato</a></nav>
+<p class="pie-nota">Historias ficticias creadas con IA · Material formativo, sin promesas de resultados</p></footer></div>
 <div class="visor" id="visor" role="dialog" aria-label="Página ampliada"><img alt=""></div>
 <script src="{pre}js/pago.js"></script><script src="{pre}js/web.js"></script></body></html>"""
 
@@ -235,9 +287,17 @@ def faq(items):
     return "".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q, a in items)
 
 def tarjeta(p, pre):
-    return f"""<a class="prod" href="{pre}productos/{p['slug']}.html"><div class="tapa"><img src="{pre}img/productos/{p['id']}-portada.jpg" alt="Portada de {E(p['nombre'])}" loading="lazy" {medidas(f"img/productos/{p['id']}-portada.jpg")}></div>
+    return f"""<a class="prod" href="{pre}productos/{p['slug']}.html"><div class="tapa"><img src="{pre}img/productos/{p['id']}-portada.webp" alt="Portada de {E(p['nombre'])}" loading="lazy" {medidas(f"img/productos/{p['id']}-portada.webp")}></div>
 <div class="txt"><span class="n">{p['n']}</span><h3>{E(p['nombre'])}</h3><p>{E(p['corto'])}</p>
-<div class="pie"><span class="precio">{p['precio']} €</span><span class="ver">{p['paginas']} páginas · Ver por dentro →</span></div></div></a>"""
+<div class="pie"><span class="precio">{precio(p)}</span><span class="ver">{p['paginas']} páginas · Ver por dentro →</span></div></div></a>"""
+
+def tarjeta_proximo(pre):
+    if not PROXIMO:
+        return ""
+    x = PROXIMO
+    return f"""<div class="prod pronto" id="proximo"><div class="tapa"><img src="{pre}img/productos/{x['id']}-portada.webp" alt="Portada provisional de {E(x['nombre'])}" loading="lazy" {medidas(f"img/productos/{x['id']}-portada.webp")}></div>
+<div class="txt"><span class="n">{x['n']}</span><h3>{E(x['nombre'])}</h3><p>{E(x['corto'])}</p>
+<div class="pie"><span class="aviso-pronto">Próximamente</span><span class="ver">En preparación</span></div></div></div>"""
 
 def lista_guias(pre):
     return "".join(f'<div class="item"><h3>{E(nombre)}</h3><ul class="enlaces">' +
@@ -247,29 +307,37 @@ def lista_guias(pre):
 def preguntas_portada():
     faqs = list(FAQ_COMUN)
     if not any(pagos().values()):
-        faqs[1] = ("¿Cómo lo recibo?", "Como un archivo para descargar al completar el pago. Todavía no está a la venta: falta activar el pago.")
+        faqs[1] = ("¿Cómo lo recibo?", "La libreta de la primera idea es gratuita y se descarga al momento, sin registro. Los demás cuadernos todavía no están a la venta: falta activar el pago.")
     else:
-        faqs[1] = ("¿Cómo lo recibo?", "Al completar el pago recibes el archivo para descargar.")
+        faqs[1] = ("¿Cómo lo recibo?", "La libreta de la primera idea es gratuita y se descarga al momento, sin registro. Los demás cuadernos los recibes para descargar al completar el pago.")
     return faqs
+
+def preguntas_gratis():
+    return [
+      ("¿De verdad es gratis?", "Sí. Se descarga completa, sin pagar, sin registro y sin dejar tu correo."),
+      FAQ_COMUN[0],
+      ("¿Por qué la regaláis?", "Porque es el primer paso y porque así puedes ver cómo son nuestros cuadernos antes de pagar por otro. No hay ninguna obligación de comprar después."),
+      ("¿Puedo compartirla?", "Sí: pasa el enlace de esta página a quien le sirva. Es para uso personal; no se puede vender, modificar ni publicar como propia."),
+    ] + [FAQ_COMUN[2], FAQ_COMUN[4], FAQ_COMUN[5]]
 
 def inicio():
     pre = ""
     ld = []
     if DOMINIO:
-        org = {"@context": "https://schema.org", "@type": "Organization", "name": "Última Risa", "url": absoluta(""), "logo": absoluta("img/logo.png")}
+        org = {"@context": "https://schema.org", "@type": "Organization", "name": "Última Risa", "url": absoluta(""), "logo": absoluta("img/logo.png"), "description": MARCA, "email": CORREO}
         if REDES:
-            org["sameAs"] = list(REDES)
+            org["sameAs"] = [u for _, u in REDES]
         ld = [org,
               {"@context": "https://schema.org", "@type": "WebSite", "name": "Última Risa", "url": absoluta(""), "inLanguage": "es-ES"}]
-    t = cabeza("Última Risa · Cuadernos para empezar un negocio", "¿Tienes una idea de negocio y no sabes cómo empezar? Cuadernos en PDF y guías para validarla, poner precio y dar el primer paso. Sin promesas de riqueza.", pre, "", ld + [faq_datos(preguntas_portada())])
-    tarjetas = "".join(tarjeta(p, pre) for p in PRODUCTOS)
+    t = cabeza("Cuadernos y planners en PDF para emprender", "Cuadernos en PDF para pasar de «tengo una idea» a hablar con tus primeros clientes. Empieza gratis con la libreta de la primera idea. Sin promesas.", pre, "", ld + [faq_datos(preguntas_portada())])
+    tarjetas = "".join(tarjeta(p, pre) for p in PRODUCTOS) + tarjeta_proximo(pre)
     t += f"""<div class="wrap"><section class="hero" style="border:0">
 <div><h1>Tu idea no necesita que nadie crea en ella. <span>Necesita un primer paso.</span></h1>
-<p>Cinco cuadernos en PDF para emprendedores principiantes: para pasar de «tengo una idea de negocio» a validarla hablando con personas reales y decidir qué haces la semana que viene. Ninguno cuesta más de 5 €.</p>
-<a class="btn" href="#productos">Ver los cuadernos</a><p class="small">PDF rellenable o imprimible · pago único · sin suscripciones</p></div>
-<div class="pila" aria-hidden="true"><img src="img/productos/libreta-portada.jpg" alt="" {medidas("img/productos/libreta-portada.jpg")}><img src="img/productos/valida-portada.jpg" alt="" {medidas("img/productos/valida-portada.jpg")}><img src="img/productos/reto-portada.jpg" alt="" {medidas("img/productos/reto-portada.jpg")}></div>
+<p>Cinco cuadernos en PDF para emprendedores principiantes: para pasar de «tengo una idea de negocio» a validarla hablando con personas reales y decidir qué haces la semana que viene. El primero es gratis y ninguno pasa de 5&nbsp;€.</p>
+<div class="botones"><a class="btn" href="productos/{PRODUCTOS[0]['slug']}.html">Empezar con la libreta gratis</a><a class="btn linea" href="#productos">Ver los cuadernos</a></div><p class="small">PDF rellenable o imprimible · sin registro · sin suscripciones</p></div>
+<div class="pila" aria-hidden="true"><img src="img/productos/libreta-portada.webp" alt="" fetchpriority="high" {medidas("img/productos/libreta-portada.webp")}><img src="img/productos/valida-portada.webp" alt="" {medidas("img/productos/valida-portada.webp")}><img src="img/productos/reto-portada.webp" alt="" {medidas("img/productos/reto-portada.webp")}></div>
 </section>
-<section id="productos"><h2>Los <span>5 cuadernos</span></h2><p class="lead">Herramientas pequeñas para un primer paso. Elige el que te haga falta ahora; no hace falta comprarlos todos.</p>
+<section id="productos"><h2>Los <span>5 cuadernos</span></h2><p class="lead">Herramientas pequeñas para un primer paso. Empieza por la libreta, que es gratis, y elige otro solo si te hace falta.</p>
 <div class="productos">{tarjetas}</div></section>
 <section id="guias"><h2>¿En qué <span>punto estás?</span></h2><p class="lead">Guías para leer ahora, sin registro: cómo empezar un negocio desde cero, validar una idea, poner precio y conseguir tu primer cliente.</p>
 <div class="grid">{lista_guias(pre)}</div></section>
@@ -281,7 +349,7 @@ def inicio():
 <div class="item"><span class="n">1</span><h3>Con fuentes</h3><p>Se apoyan en estudios y guías reales, citados al final de cada PDF. Si un dato es dudoso, lo decimos.</p></div>
 <div class="item"><span class="n">2</span><h3>Para hacer, no para leer</h3><p>Ejemplo resuelto, ejemplo a medias y tu hoja en blanco. Cada página sirve para algo.</p></div>
 <div class="item"><span class="n">3</span><h3>Sin promesas</h3><p>No vendemos riqueza ni resultados. Vendemos un primer paso con orden.</p></div>
-<div class="item"><span class="n">4</span><h3>Casos inventados, marcados</h3><p>Todos los ejemplos son ficticios y lo pone. No hay testimonios falsos.</p></div></div></section>
+<div class="item"><span class="n">4</span><h3>Casos inventados, marcados</h3><p>Todos los ejemplos son ficticios y lo pone. No hay testimonios falsos.</p></div></div><p class="small" style="margin-top:18px"><a href="sobre.html">Más sobre Última Risa y cómo trabajamos</a></p></section>
 <section id="preguntas"><h2>Preguntas <span>frecuentes</span></h2>{faq(preguntas_portada())}</section></div>"""
     t += pie(pre)
     (RAIZ / "index.html").write_text(t, encoding="utf-8")
@@ -291,7 +359,7 @@ def producto(p):
     titulo, desc = SEO[p["id"]]
     ruta = f"productos/{p['slug']}.html"
     ld = migas_datos([("Inicio", ""), (p["nombre"], ruta)])
-    if DOMINIO and pagos().get(p["id"]):
+    if DOMINIO and (gratis(p) or pagos().get(p["id"])):
         ld.append({"@context": "https://schema.org", "@type": "Product", "name": p["nombre"], "description": desc,
                    "image": absoluta(f"img/productos/{p['id']}-portada.jpg"), "brand": {"@type": "Brand", "name": "Última Risa"},
                    "offers": {"@type": "Offer", "price": p["precio"].replace(",", "."), "priceCurrency": "EUR",
@@ -301,24 +369,35 @@ def producto(p):
     dentro = "".join(f'<div class="item"><span class="n">{i:02d}</span><h3>{E(a)}</h3><p>{E(b)}</p></div>' for i, (a, b) in enumerate(p["dentro"], 1))
     pasos = "".join(f'<div class="step"><div class="n">{i}</div><h3>{E(a)}</h3><p>{E(b)}</p></div>' for i, (a, b) in enumerate(p["pasos"], 1))
     si = "".join(f"<li>{E(x)}</li>" for x in p["si"]); no = "".join(f"<li>{E(x)}</li>" for x in p["no"])
-    mu = "".join(f'<figure><img src="{pre}img/productos/{p["id"]}-muestra-{i}.jpg" alt="Página de muestra: {E(c)}" loading="lazy" {medidas(f"img/productos/{p['id']}-muestra-{i}.jpg")}><figcaption>{E(c)}</figcaption></figure>' for i, c in enumerate(p["muestras"], 1))
+    mu = "".join(f'<figure><img src="{pre}img/productos/{p["id"]}-muestra-{i}.webp" alt="Página de muestra: {E(c)}" loading="lazy" {medidas(f"img/productos/{p['id']}-muestra-{i}.webp")}><figcaption>{E(c)}</figcaption></figure>' for i, c in enumerate(p["muestras"], 1))
     otros = "".join(tarjeta(o, pre) for o in PRODUCTOS if o["id"] != p["id"])
-    t += f"""<div class="wrap"><p class="migas"><a href="{pre}index.html">Inicio</a> / {E(p['nombre'])}</p>
+    libre = gratis(p)
+    preguntas = preguntas_gratis() if libre else preguntas_portada()
+    if libre:
+        boton = boton_descarga(p, pre) + f'<p class="small">PDF · {p["paginas"]} páginas · {peso(p)} · sin registro ni correo</p>'
+        compra = f"""<div class="price">Gratis</div><p class="small">Sin registro y sin dejar tu correo</p>
+<ul><li>PDF completo de {p['paginas']} páginas</li><li>{E(p['formato'].split(' · ')[0])}</li><li>Rellenable en pantalla o imprimible</li><li>Descarga directa ({peso(p)})</li></ul>
+{boton_descarga(p, pre)}<p class="small">Para uso personal. Si le sirve a alguien, pásale el enlace de esta página.</p>"""
+    else:
+        boton = f"""<button class="btn" data-comprar="{p['id']}">Lo quiero · {p['precio']} €</button><p class="small">{E(p['formato'])} · {p['paginas']} páginas · pago único</p>"""
+        compra = f"""<div class="price">{p['precio']} €</div><p class="small">IVA incluido · pago único</p>
+<ul><li>PDF de {p['paginas']} páginas</li><li>{E(p['formato'].split(' · ')[0])}</li><li>Rellenable en pantalla o imprimible</li><li>Descarga inmediata tras el pago</li></ul>
+<button class="btn" data-comprar="{p['id']}">Comprar</button><p class="small">Antes de pagar te pediremos dos confirmaciones obligatorias.</p>"""
+    t += f"""<div class="wrap"><p class="migas"><a href="{casa(pre)}">Inicio</a> / {E(p['nombre'])}</p>
 <section class="hero" style="border:0"><div><h1>{E(p['titular'])}</h1><p>{E(p['lead'])}</p>
-<button class="btn" data-comprar="{p['id']}">Lo quiero · {p['precio']} €</button><p class="small">{E(p['formato'])} · {p['paginas']} páginas · pago único</p></div>
-<div class="book"><img src="{pre}img/productos/{p['id']}-portada.jpg" alt="Portada de {E(p['nombre'])}" fetchpriority="high" {medidas(f"img/productos/{p['id']}-portada.jpg")}></div></section>
+{boton}</div>
+<div class="book"><img src="{pre}img/productos/{p['id']}-portada.webp" alt="Portada de {E(p['nombre'])}" fetchpriority="high" {medidas(f"img/productos/{p['id']}-portada.webp")}></div></section>
 <section><h2>Qué hay <span>dentro</span></h2><div class="grid tres">{dentro}</div><div class="honesto">{p['honesto']}</div></section>
 <section><h2>Míralo <span>por dentro</span></h2><p class="lead">Tres de sus {p['paginas']} páginas. Pulsa para ampliar.</p><div class="muestras">{mu}</div></section>
 <section><h2>Cómo <span>se usa</span></h2><div class="steps">{pasos}</div><p class="small" style="margin-top:18px">Tiempo: {E(p['tiempo'])}</p></section>
 <section><h2>¿Es <span>para ti</span>?</h2><div class="two"><div><h3>Sí, si…</h3><ul>{si}</ul></div><div><h3>No, si…</h3><ul>{no}</ul></div></div></section>
-<section id="comprar"><h2 class="centro" style="text-align:center">{p['nombre_html']}</h2>
-<div class="buy"><div class="price">{p['precio']} €</div><p class="small">IVA incluido · pago único</p>
-<ul><li>PDF de {p['paginas']} páginas</li><li>{E(p['formato'].split(' · ')[0])}</li><li>Rellenable en pantalla o imprimible</li><li>Descarga inmediata tras el pago</li></ul>
-<button class="btn" data-comprar="{p['id']}">Comprar</button><p class="small">Antes de pagar te pediremos dos confirmaciones obligatorias.</p></div></section>
+<section id="{'descargar' if libre else 'comprar'}"><h2 class="centro" style="text-align:center">{p['nombre_html']}</h2>
+<div class="buy">{compra}</div></section>
 <section><h2>Guías <span>relacionadas</span></h2><ul class="enlaces">{relacionadas}</ul></section>
-<section><h2>Preguntas <span>frecuentes</span></h2>{faq(preguntas_portada())}</section>
-<section><h2>Los otros <span>cuadernos</span></h2><div class="productos">{otros}</div></section></div>
-<dialog class="compra" id="dlg-compra"><h3>{E(p['nombre'])}</h3><p class="small" style="margin-top:0">{p['precio']} € IVA incluido · PDF de {p['paginas']} páginas</p>
+<section><h2>Preguntas <span>frecuentes</span></h2>{faq(preguntas)}</section>
+<section><h2>Los otros <span>cuadernos</span></h2><div class="productos">{otros}</div></section></div>"""
+    if not libre:
+        t += f"""<dialog class="compra" id="dlg-compra"><h3>{E(p['nombre'])}</h3><p class="small" style="margin-top:0">{p['precio']} € IVA incluido · PDF de {p['paginas']} páginas</p>
 <label><input type="checkbox" id="ck-cond"> <span>He leído y acepto las <a href="{pre}legal/condiciones.html" target="_blank" rel="noopener">condiciones de venta</a> y la <a href="{pre}legal/privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
 <label><input type="checkbox" id="ck-desist"> <span>Pido recibir el archivo de inmediato y acepto que, al empezar la descarga, <b>pierdo el derecho de desistimiento</b> (art. 103 m del texto refundido de la Ley General para la Defensa de los Consumidores y Usuarios). Recibiré esta confirmación por escrito.</span></label>
 <div class="aviso" id="aviso-pago" hidden>El pago todavía no está activado: falta elegir la plataforma. Nadie puede comprar aún.</div>
@@ -327,43 +406,74 @@ def producto(p):
     (RAIZ / "productos" / f"{p['slug']}.html").write_text(t, encoding="utf-8")
 
 HUECO = lambda s: f'<span class="hueco">[{E(s)}]</span>'
+ENLACE_CORREO = f'<a href="mailto:{CORREO}">{CORREO}</a>'
 BORRADOR = '<div class="borrador"><b>Borrador.</b> Falta completar los datos entre corchetes y que lo revise un asesor antes de publicar la web.</div>'
 
 LEGALES = {
  "aviso-legal": ("Aviso legal", f"""{BORRADOR}
-<h2>Titular de la web</h2><p>En cumplimiento del artículo 10 de la Ley 34/2002 (LSSI): titular {HUECO('nombre o razón social')}, NIF {HUECO('NIF')}, domicilio {HUECO('domicilio')}, correo {HUECO('correo de contacto')}. {HUECO('Datos registrales, si es una sociedad')}.</p>
-<h2>Qué ofrece esta web</h2><p>Venta de productos digitales en PDF de carácter formativo. Las historias y personajes de la marca son ficticios y están creados con inteligencia artificial.</p>
+<h2>Titular de la web</h2><p>En cumplimiento del artículo 10 de la Ley 34/2002 (LSSI): titular {HUECO('nombre o razón social')}, NIF {HUECO('NIF')}, domicilio {HUECO('domicilio')}, correo {ENLACE_CORREO}. {HUECO('Datos registrales, si es una sociedad')}.</p>
+<h2>Qué ofrece esta web</h2><p>Guías gratuitas y productos digitales en PDF de carácter formativo, uno gratuito y otros de pago. Las historias y personajes de la marca son ficticios y están creados con inteligencia artificial.</p>
 <h2>Responsabilidad</h2><p>Los contenidos son orientación general y no sustituyen el asesoramiento profesional (fiscal, legal, sanitario o de otro tipo). No garantizamos resultados económicos.</p>
 <h2>Propiedad intelectual</h2><p>Los textos, diseños y PDF son de {HUECO('titular')}. Las fuentes tipográficas Anton e Inter se usan con licencia SIL Open Font License.</p>"""),
  "privacidad": ("Política de privacidad", f"""{BORRADOR}
-<h2>Responsable</h2><p>{HUECO('nombre o razón social')}, NIF {HUECO('NIF')}, {HUECO('correo de contacto')}.</p>
-<h2>Qué datos tratamos y para qué</h2><ul><li><b>Compras:</b> nombre, correo y datos de la compra, para entregarte el archivo, emitir el justificante y cumplir obligaciones fiscales. El pago lo gestiona {HUECO('plataforma de pago')}; no vemos los datos de tu tarjeta.</li><li><b>Soporte:</b> los datos que nos envíes al escribirnos, para responderte.</li></ul>
+<h2>Responsable</h2><p>{HUECO('nombre o razón social')}, NIF {HUECO('NIF')}, {ENLACE_CORREO}.</p>
+<h2>Qué datos tratamos y para qué</h2><ul><li><b>Compras:</b> nombre, correo y datos de la compra, para entregarte el archivo, emitir el justificante y cumplir obligaciones fiscales. El pago lo gestiona {HUECO('plataforma de pago')}; no vemos los datos de tu tarjeta.</li><li><b>Soporte:</b> los datos que nos envíes al escribirnos, para responderte.</li><li><b>Descarga gratuita:</b> no pedimos registro ni ningún dato para descargar la libreta.</li></ul>
 <h2>Base legal y plazos</h2><p>La ejecución del contrato de compra y las obligaciones legales. Guardamos los datos de compra el tiempo que exige la normativa fiscal y los de soporte hasta resolver tu consulta.</p>
 <h2>Con quién se comparten</h2><p>Con la plataforma de pago y, si aplica, con nuestro asesor fiscal. {HUECO('Indicar si hay transferencias fuera del Espacio Económico Europeo')}.</p>
-<h2>Tus derechos</h2><p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a {HUECO('correo de contacto')}. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>"""),
+<h2>Tus derechos</h2><p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a {ENLACE_CORREO}. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>"""),
  "cookies": ("Política de cookies", f"""{BORRADOR}
 <p>Esta web <b>no usa cookies</b> ni herramientas de analítica o publicidad. Las fuentes tipográficas se sirven desde nuestro propio servidor, sin servicios de terceros.</p>
 <p>Si en el futuro añadimos analítica o la plataforma de pago usa cookies propias, actualizaremos esta página y te pediremos permiso con un botón de «Rechazar» tan visible como el de «Aceptar», como indica la guía de la AEPD.</p>"""),
  "condiciones": ("Condiciones de venta", f"""{BORRADOR}
-<h2>Vendedor</h2><p>{HUECO('nombre o razón social')}, NIF {HUECO('NIF')}, {HUECO('domicilio')}, {HUECO('correo de contacto')}.</p>
-<h2>Productos y precios</h2><p>Productos digitales en PDF. Los precios incluyen el IVA aplicable y se muestran antes de pagar. No hay gastos de envío ni suscripciones.</p>
+<h2>Vendedor</h2><p>{HUECO('nombre o razón social')}, NIF {HUECO('NIF')}, {HUECO('domicilio')}, {ENLACE_CORREO}.</p>
+<h2>Productos y precios</h2><p>Productos digitales en PDF. Los precios incluyen el IVA aplicable y se muestran antes de pagar. No hay gastos de envío ni suscripciones. «La libreta de la primera idea» es gratuita: se descarga sin compra ni registro.</p>
 <h2>Entrega</h2><p>Tras el pago recibes el enlace de descarga del archivo de forma inmediata.</p>
 <h2>Derecho de desistimiento</h2><p>Como consumidor tienes, en general, 14 días para desistir de una compra a distancia. En los contenidos digitales que se entregan de inmediato, este derecho se pierde cuando empieza la descarga, siempre que antes hayas dado tu consentimiento expreso y reconocido que lo pierdes (art. 103 m del TRLGDCU). Por eso te lo pedimos en dos casillas antes de pagar y te lo confirmamos por escrito. Si no se cumplen esos requisitos, conservas tu derecho.</p>
-<h2>Problemas con el archivo</h2><p>Si el archivo no se descarga, está dañado o no corresponde con lo descrito, escríbenos a {HUECO('correo de contacto')} y lo solucionamos o te devolvemos el dinero.</p>
-<h2>Licencia de uso</h2><p>Uso personal. No se permite revender, compartir ni publicar el archivo.</p>
+<h2>Problemas con el archivo</h2><p>Si el archivo no se descarga, está dañado o no corresponde con lo descrito, escríbenos a {ENLACE_CORREO} y lo solucionamos o te devolvemos el dinero.</p>
+<h2>Licencia de uso</h2><p>Uso personal. No se permite revender, compartir ni publicar los archivos de pago. En la libreta gratuita puedes pasar el enlace de descarga a quien quieras, pero no venderla, modificarla ni publicarla como propia.</p>
 <h2>Ley aplicable</h2><p>Legislación española. Como consumidor puedes acudir a los tribunales de tu domicilio.</p>"""),
  "desistimiento": ("Desistir del contrato", f"""{BORRADOR}
 <p>Si quieres desistir de una compra y todavía conservas ese derecho (por ejemplo, porque no habías aceptado perderlo antes de la descarga), escríbenos indicando:</p>
 <ul><li>Tu nombre y el correo con el que compraste.</li><li>El producto y la fecha de compra.</li><li>Que deseas desistir del contrato.</li></ul>
-<p>Correo: {HUECO('correo de contacto')}. Te confirmaremos la recepción sin demora.</p>
+<p>Correo: {ENLACE_CORREO}. Te confirmaremos la recepción sin demora.</p>
 <p class="small">A partir del 25 de enero de 2027 la tienda deberá ofrecer una función de «desistir del contrato aquí» (Real Decreto-ley 44/2026). Esta página es su versión provisional; se sustituirá por un formulario cuando se active la tienda.</p>"""),
 }
+
+def sobre():
+    pre = ""
+    ld = migas_datos([("Inicio", ""), ("Sobre Última Risa", "sobre.html")])
+    if DOMINIO:
+        ld.append({"@context": "https://schema.org", "@type": "AboutPage", "name": "Sobre Última Risa", "url": absoluta("sobre.html"), "inLanguage": "es-ES",
+                   "about": {"@type": "Organization", "name": "Última Risa", "url": absoluta(""), "description": MARCA}})
+    t = cabeza("Sobre Última Risa: qué es y cómo trabajamos", "Qué es Última Risa, cómo se hacen los cuadernos y las guías, qué es ficción y qué no prometemos.", pre, "sobre.html", ld)
+    seguir = f'<h2>Dónde encontrarnos</h2><p class="redes">{redes()}</p>' if REDES else ""
+    t += f"""<div class="wrap"><article class="guia"><p class="migas"><a href="{casa(pre)}">Inicio</a> / Sobre la marca</p>
+<h1>Un primer paso, aunque se rían</h1>
+<p class="intro">{E(MARCA)}</p>
+<h2>De dónde sale el nombre</h2>
+<p>De una historia inventada. Leo cuenta su idea en clase y todos se ríen. Él no discute: abre una libreta y escribe el primer paso. La última risa no es reírse de nadie; es haber empezado.</p>
+<p>Leo no existe. Los personajes y las historias de la marca son ficticios y están creados con inteligencia artificial.</p>
+<h2>Para quién es</h2>
+<p>Para quien tiene una idea y todavía no ha hablado con ningún cliente. Si ya tienes un negocio en marcha, seguramente se te quede corto.</p>
+<h2>Cómo son los cuadernos y las guías</h2>
+<ul><li><b>Con fuentes.</b> Al final de cada cuaderno y de cada guía están los estudios y las páginas oficiales en los que se apoyan.</li>
+<li><b>Para hacer.</b> Cada cuaderno lleva ejemplos resueltos y hojas en blanco para rellenar.</li>
+<li><b>Ejemplos inventados, y lo pone.</b> No publicamos testimonios ni cifras de clientes que no existen.</li>
+<li><b>Con fecha.</b> Cada guía indica cuándo se actualizó, porque las normas y las cuotas cambian.</li></ul>
+<h2>Lo que no prometemos</h2>
+<p>Ni dinero ni resultados. Un cuaderno ordena el primer paso; darlo depende de ti. Tampoco sustituye a un asesor: para temas fiscales, legales o de salud, consulta con un profesional.</p>
+<h2>Precios</h2>
+<p>Las guías son gratuitas y «La libreta de la primera idea», también. Ninguno de los demás cuadernos pasa de 5 €, y no hay suscripciones.</p>{seguir}
+<h2>Contacto</h2><p>Si ves un error en una guía o tienes un problema con un archivo, escríbenos a <a href="mailto:{CORREO}">{CORREO}</a>.</p>
+<aside class="caja"><h2>Empieza por <span>la libreta</span></h2><p>{PRODUCTOS[0]['paginas']} páginas en PDF, gratis y sin registro.</p><a class="btn" href="productos/{PRODUCTOS[0]['slug']}.html">Descargar gratis</a></aside></article></div>"""
+    t += pie(pre)
+    (RAIZ / "sobre.html").write_text(t, encoding="utf-8")
 
 def legales():
     pre = "../"
     for slug, (tit, cuerpo) in LEGALES.items():
         t = cabeza(tit, f"{tit} de Última Risa.", pre, f"legal/{slug}.html", indexar='class="hueco"' not in cuerpo and 'class="borrador"' not in cuerpo)
-        t += f'<div class="wrap"><div class="legal"><p class="migas"><a href="{pre}index.html">Inicio</a> / {E(tit)}</p><h1>{E(tit)}</h1>{cuerpo}</div></div>'
+        t += f'<div class="wrap"><div class="legal"><p class="migas"><a href="{casa(pre)}">Inicio</a> / {E(tit)}</p><h1>{E(tit)}</h1>{cuerpo}</div></div>'
         t += pie(pre)
         (RAIZ / "legal" / f"{slug}.html").write_text(t, encoding="utf-8")
 
@@ -387,10 +497,10 @@ def guias():
         otras += [s for s in ("como-validar-una-idea-de-negocio", "tengo-una-idea-de-negocio-por-donde-empezar", "como-poner-precio-a-un-servicio") if s not in otras and s != g["slug"]]
         sigue = "".join(f'<li><a href="{s}.html">{E(POR_SLUG[s]["titulo"])}</a></li>' for s in otras[:4])
         t = cabeza(g["titulo"], g["desc"], pre, ruta, ld, tipo="article", imagen=imagen)
-        t += f"""<div class="wrap"><article class="guia"><p class="migas"><a href="{pre}index.html">Inicio</a> / <a href="./">Guías</a> / {E(g['corto'])}</p>
+        t += f"""<div class="wrap"><article class="guia"><p class="migas"><a href="{casa(pre)}">Inicio</a> / <a href="./">Guías</a> / {E(g['corto'])}</p>
 <h1>{E(g['h1'])}</h1><p class="small">Última Risa · Actualizado el <time datetime="{fecha}">{fecha_txt(fecha)}</time></p>
 <p class="intro">{E(g['intro'])}</p>{g['cuerpo']}
-<aside class="caja"><h2>Para hacerlo <span>sobre el papel</span></h2><p><b>{E(p['nombre'])}</b>. {E(p['corto'])} PDF de {p['paginas']} páginas, {p['precio']} €.</p><a class="btn" href="{pre}productos/{p['slug']}.html">Ver por dentro</a></aside>
+<aside class="caja"><h2>Para hacerlo <span>sobre el papel</span></h2><p><b>{E(p['nombre'])}</b>. {E(p['corto'])} PDF de {p['paginas']} páginas, {'gratis y sin registro' if gratis(p) else p['precio'] + ' €'}.</p><a class="btn" href="{pre}productos/{p['slug']}.html">{'Descargar gratis' if gratis(p) else 'Ver por dentro'}</a></aside>
 <h2>Preguntas frecuentes</h2>{faq(g['faq'])}
 <h2>Fuentes</h2><ul>{fuentes}</ul>
 <h2>Sigue por aquí</h2><ul>{sigue}</ul></article></div>"""
@@ -398,7 +508,7 @@ def guias():
         (RAIZ / "guias" / f"{g['slug']}.html").write_text(t, encoding="utf-8")
     t = cabeza("Guías para empezar un negocio desde cero", "Guías sencillas para emprendedores principiantes: validar una idea, poner precio, hacer una oferta, vencer el miedo y conseguir el primer cliente.", pre, "guias/",
                migas_datos([("Inicio", ""), ("Guías", "guias/")]))
-    t += f"""<div class="wrap"><section style="border:0"><p class="migas"><a href="{pre}index.html">Inicio</a> / Guías</p>
+    t += f"""<div class="wrap"><section style="border:0"><p class="migas"><a href="{casa(pre)}">Inicio</a> / Guías</p>
 <h1 class="titulo">Guías para empezar un <span>negocio desde cero</span></h1><p class="lead">Respuestas cortas, con fuentes y sin promesas. Elige según el punto en el que estés.</p>
 <div class="grid">{lista_guias(pre)}</div></section></div>"""
     t += pie(pre)
@@ -415,10 +525,10 @@ def extras():
         robots += f"\nSitemap: {absoluta('sitemap.xml')}\n"
         urls = "".join(f"<url><loc>{absoluta(r)}</loc><lastmod>{LASTMOD.get(r, FECHA_WEB)}</lastmod></url>\n" for r in PAGINAS)
         mapa.write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8")
-        llms = ["# Última Risa", "", "> Cuadernos en PDF (a 5 € como máximo) y guías gratuitas para emprendedores principiantes en España: validar una idea, poner precio, hacer una oferta y conseguir el primer cliente. Los ejemplos son inventados y están marcados; no se prometen resultados.", "", "## Guías"]
+        llms = ["# Última Risa", "", "> Última Risa es una marca de cuadernos en PDF y guías gratuitas para quien empieza su primer negocio en España. Un cuaderno es gratuito y los demás cuestan 5 € como máximo. Temas: validar una idea, poner precio, hacer una oferta y conseguir el primer cliente. Los ejemplos son inventados y están marcados; no se prometen resultados.", "", "## Guías"]
         llms += [f"- [{g['titulo']}]({absoluta('guias/' + g['slug'] + '.html')}): {g['desc']}" for g in GUIAS]
         llms += ["", "## Cuadernos en PDF"]
-        llms += [f"- [{p['nombre']}]({absoluta('productos/' + p['slug'] + '.html')}): {p['corto']} ({p['precio']} €)" for p in PRODUCTOS]
+        llms += [f"- [{p['nombre']}]({absoluta('productos/' + p['slug'] + '.html')}): {p['corto']} ({precio(p)})" for p in PRODUCTOS]
         (RAIZ / "llms.txt").write_text("\n".join(llms) + "\n", encoding="utf-8")
     else:
         mapa.unlink(missing_ok=True)
@@ -431,7 +541,33 @@ def extras():
 
 JS_PAGO = """// Enlaces de pago por producto (p. ej., Payment Links de Stripe). Vacíos hasta elegir plataforma.
 // Mientras estén vacíos, el botón de pagar no lleva a ningún sitio.
-window.PAGO = {"libreta": "", "reto": "", "valida": "", "prompts": "", "oferta": ""};
+window.PAGO = {"reto": "", "valida": "", "prompts": "", "oferta": ""};
+"""
+JS_CALC = """(function(){
+  // Calculadora de tarifa por hora: todo ocurre en el navegador, no se envía nada.
+  const f=document.getElementById('calc'), res=document.getElementById('resultado');
+  if(!f||!res) return;
+  const num=id=>{const v=parseFloat(String(f.elements[id].value).replace(',','.'));return isFinite(v)&&v>0?v:0;};
+  const eur=n=>n.toLocaleString('es-ES',{style:'currency',currency:'EUR',useGrouping:'always'});
+  const horas=(h,p,l)=>h*(Math.min(p,100)/100)*Math.max(0,52-l)/12;
+  function pinta(lineas){res.textContent='';lineas.forEach(([cl,tx])=>{const p=document.createElement('p');if(cl)p.className=cl;p.textContent=tx;res.appendChild(p);});}
+  function calcula(){
+    const ganar=num('ganar'),cuota=num('cuota'),gastos=num('gastos'),h=num('horas'),pct=num('pct'),libres=num('libres');
+    const base=ganar+cuota+gastos, hm=horas(h,pct,libres);
+    if(base<=0){pinta([['','Rellena lo que quieres ganar, tu cuota y tus gastos, y aquí verás tu tarifa mínima por hora.']]);return;}
+    if(hm<=0){pinta([['','Revisa las horas: con esos datos no sale ninguna hora facturable.']]);return;}
+    const t=base/hm;
+    pinta([
+      ['grande',eur(t)+' por hora'],
+      ['','Es tu tarifa mínima sin IVA y antes de IRPF. Tienes que ingresar '+eur(base)+' al mes y facturas unas '+String(Math.round(hm*10)/10).replace('.',',')+' horas.'],
+      ['','Si vendes a un particular y se aplica el IVA general del 21 %, el precio final por hora sería '+eur(t*1.21)+'.'],
+      ['','Con el mismo gasto, si facturaras el 40 % de tu tiempo sería '+eur(base/horas(h,40,libres))+'; el 60 %, '+eur(base/horas(h,60,libres))+'; el 80 %, '+eur(base/horas(h,80,libres))+'.']
+    ]);
+  }
+  f.addEventListener('input',calcula);
+  f.addEventListener('submit',e=>e.preventDefault());
+  calcula();
+})();
 """
 JS_WEB = """(function(){
   // visor de páginas de muestra
@@ -459,10 +595,12 @@ def main():
     if not pago.exists():
         pago.write_text(JS_PAGO, encoding="utf-8")
     (RAIZ / "js" / "web.js").write_text(JS_WEB, encoding="utf-8")
+    (RAIZ / "js" / "calculadora.js").write_text(JS_CALC, encoding="utf-8")
     inicio()
     for p in PRODUCTOS:
         producto(p)
     guias()
+    sobre()
     legales()
     extras()
     print("Web generada en", RAIZ, "·", len(PAGINAS), "páginas indexables")

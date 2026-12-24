@@ -15,12 +15,15 @@ GRUPOS = [
                         "ideas-de-negocio-de-servicios-para-empezar",
                         "como-empezar-un-negocio-desde-cero-sin-dinero"]),
     ("Quiero validarla", ["como-validar-una-idea-de-negocio",
-                          "preguntas-para-validar-una-idea-de-negocio"]),
+                          "preguntas-para-validar-una-idea-de-negocio",
+                          "validar-una-idea-de-negocio-con-ia"]),
     ("Me cuesta arrancar", ["miedo-a-emprender",
                             "como-dejar-de-procrastinar-con-tu-proyecto"]),
     ("Quiero vender", ["como-poner-precio-a-un-servicio",
+                       "calculadora-tarifa-por-hora-autonomo",
                        "que-es-una-propuesta-de-valor-y-como-escribirla",
                        "como-hacer-una-oferta-de-servicios",
+                       "mensajes-para-ofrecer-tus-servicios",
                        "cuando-darse-de-alta-como-autonomo",
                        "como-conseguir-tu-primer-cliente"]),
     ("Usar IA", ["prompts-de-ia-para-emprendedores"]),
@@ -345,3 +348,7 @@ GUIAS = [
 # Segunda tanda (23-12-2026)
 from guias2 import NUEVAS, FECHA2
 GUIAS += NUEVAS
+
+# Tercera y cuarta tanda (24-12-2026): ampliaciones (guias3.py) y páginas nuevas (guias4.py)
+from guias3 import aplicar, FECHA3
+GUIAS = aplicar(GUIAS)

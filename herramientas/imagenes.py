@@ -2,7 +2,8 @@
 
 Uso (desde la carpeta web/):  python herramientas/imagenes.py
 Necesita Pillow. Usa la fuente Anton (licencia SIL OFL) de herramientas/fuentes/.
-Escribe en public/img/: og.jpg, og/<producto>.jpg, og/guia-<guia>.jpg, iconos.
+Escribe en public/img/: og.jpg, og/<producto>.jpg, og/guia-<guia>.jpg, iconos,
+logo-92.png y las versiones ligeras .webp de portadas y muestras (productos/).
 Los resultados se guardan en el repositorio: solo hay que volver a ejecutarlo
 si cambian los textos de guías o productos.
 """
@@ -72,7 +73,7 @@ def og_producto(p):
     for l in lineas:
         d.text((64, y), l, font=f, fill=CREMA)
         y += int(n * 1.18)
-    d.text((64, y + 18), f"PDF · {p['paginas']} PÁGINAS · {p['precio']} €", font=F(34), fill=ORO)
+    d.text((64, y + 18), f"PDF · {p['paginas']} PÁGINAS · {generar.precio(p).upper()}", font=F(34), fill=ORO)
     c = Image.open(IMG / "productos" / f"{p['id']}-portada.jpg").convert("RGBA")
     c.thumbnail((380, 520))
     c = c.rotate(5, expand=True, resample=Image.BICUBIC)
@@ -103,8 +104,25 @@ def iconos():
         base.convert("RGB").save(IMG / f"{nombre}.png", optimize=True)
 
 
+def ligeras():
+    """Versiones ligeras para las páginas: logo a su tamaño real y portadas/muestras en WebP.
+    Los JPEG originales se conservan (datos estructurados y copias de seguridad)."""
+    logo = Image.open(IMG / "logo.png").convert("RGBA")
+    logo.resize((92, round(92 * logo.height / logo.width)), Image.LANCZOS).save(IMG / "logo-92.png", optimize=True)
+    n = 0
+    for f in sorted((IMG / "productos").glob("*.jpg")):
+        im = Image.open(f).convert("RGB")
+        ancho = 680 if f.stem.endswith("portada") else 744
+        if im.width > ancho:
+            im = im.resize((ancho, round(im.height * ancho / im.width)), Image.LANCZOS)
+        im.save(f.with_suffix(".webp"), "WEBP", quality=80, method=6)
+        n += 1
+    return n
+
+
 if __name__ == "__main__":
     (IMG / "og").mkdir(parents=True, exist_ok=True)
+    print("Versiones ligeras:", ligeras())
     og_general()
     for p in generar.PRODUCTOS:
         og_producto(p)

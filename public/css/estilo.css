@@ -53,6 +53,9 @@ section h2{font-size:clamp(1.8rem,3.6vw,2.8rem);margin-bottom:18px}
 .prod p{color:var(--dim);font-size:.93rem;flex:1}
 .prod .pie{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 .prod .precio{font-family:Anton;font-size:1.7rem;color:var(--gold)}
+.prod.pronto{border-style:dashed;border-color:#4a3a10}.prod.pronto:hover{transform:none}
+.aviso-pronto{border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:600}
+.botones{display:flex;gap:12px;flex-wrap:wrap}
 .prod .ver{font-size:.88rem;color:var(--cream)}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:26px}
@@ -107,9 +110,17 @@ details p{color:var(--dim);margin-top:10px}
 .borrador{background:#2a1010;border:1px solid #6b2a1f;border-radius:12px;padding:14px 18px;color:#f3c8bf;margin:18px 0}
 .hueco{background:#3a2b07;color:var(--gold);padding:0 4px;border-radius:4px}
 
-footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mute);font-size:.85rem;display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
-footer a{color:var(--mute)}footer a:hover{color:var(--cream)}
-footer .legales{display:flex;gap:14px;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);padding:44px 0 30px;color:var(--mute);font-size:.88rem;display:grid;grid-template-columns:1.5fr 1.2fr 1.2fr 1fr;gap:32px 28px}
+footer p{color:var(--mute)}
+footer nav{display:flex;flex-direction:column;gap:9px}
+footer nav b{color:var(--cream);font-weight:600;margin-bottom:3px}
+footer a{color:var(--mute);text-decoration:none}footer a:hover{color:var(--cream);text-decoration:underline}
+footer a.brand{color:var(--gold);margin-bottom:14px}footer a.brand:hover{text-decoration:none}
+.redes{display:flex;gap:10px 16px;flex-wrap:wrap;margin-top:14px}
+footer .redes a{color:var(--gold)}
+.pie-nota{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;font-size:.8rem}
+@media(max-width:860px){footer{grid-template-columns:1fr 1fr}.pie-marca{grid-column:1/-1}}
+@media(max-width:460px){footer{grid-template-columns:1fr}}
 .migas{font-size:.85rem;color:var(--mute);padding-top:6px}.migas a{color:var(--mute)}
 
 @media(max-width:760px){.hero,.story,.two,.steps,.muestras{grid-template-columns:1fr}.hero{padding-top:30px}.book{max-width:260px}
@@ -140,6 +151,18 @@ h1.titulo span{color:var(--gold)}
 ul.enlaces{list-style:none;margin:14px 0 0}
 ul.enlaces li{margin:8px 0}
 .item ul.enlaces a{font-size:.95rem}
-.pie-guias{display:flex;flex-wrap:wrap;gap:8px 16px;border-top:1px solid var(--line);padding:26px 0;font-size:.85rem}
-.pie-guias a{color:var(--mute);text-decoration:none}.pie-guias a:hover{color:var(--cream)}
 @media(max-width:760px){nav.menu a[href$="guias/"]{display:inline}}
+
+/* calculadora de tarifa */
+.calc{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 18px;margin:18px 0}
+.calc .campo{display:flex;flex-direction:column;gap:6px}
+.calc label{font-weight:600;color:var(--cream);font-size:.95rem}
+.calc .ayuda{font-size:.8rem;color:var(--mute);margin:0}
+.calc input{background:var(--card);border:1px solid #3a3a3a;border-radius:10px;padding:12px 14px;color:var(--cream);font:inherit;width:100%}
+.calc input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.resultado{background:#14110a;border:1px solid #4a3a10;border-radius:14px;padding:20px 22px;margin:8px 0 22px}
+.resultado .grande{font-family:Anton,Impact,sans-serif;font-size:clamp(2rem,6vw,3rem);color:var(--gold);line-height:1.1;margin-bottom:4px}
+.resultado p{margin-bottom:8px}
+@media(max-width:620px){.calc{grid-template-columns:1fr}}
+.btn.sm,header .brand{white-space:nowrap}
+@media(max-width:760px){header.top{gap:10px}nav.menu{gap:14px}header .btn.sm{padding:9px 14px;font-size:.84rem}header .brand{gap:8px;letter-spacing:.08em}header .brand img{width:36px}}
