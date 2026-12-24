@@ -105,7 +105,11 @@ footer nav b{color:var(--cream);font-weight:600;margin-bottom:3px}
 footer a{color:var(--mute);text-decoration:none}footer a:hover{color:var(--cream);text-decoration:underline}
 footer a.brand{color:var(--gold);margin-bottom:14px}footer a.brand:hover{text-decoration:none}
 .redes{display:flex;gap:10px 16px;flex-wrap:wrap;margin-top:14px}
-footer .redes a{color:var(--gold)}
+.redes a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:44px;height:44px;border:1px solid var(--line);border-radius:999px;color:var(--cream);background:var(--card);text-decoration:none;font-weight:600;font-size:.92rem;transition:.2s}
+.redes svg{width:20px;height:20px;fill:currentColor}
+.redes.con-nombre a{padding:0 18px 0 15px}
+.redes a:hover,footer .redes a:hover{background:var(--gold);border-color:var(--gold);color:#000;text-decoration:none;transform:translateY(-2px)}
+footer .redes a{color:var(--cream)}
 .pie-nota{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;font-size:.8rem}
 @media(max-width:860px){footer{grid-template-columns:1fr 1fr}.pie-marca{grid-column:1/-1}}
 @media(max-width:460px){footer{grid-template-columns:1fr}}
